@@ -1,0 +1,14 @@
+name: keep-alive
+# يزور قاعدة بيانات المرفأ كل ٣ أيام حتى لا يوقفها Supabase المجاني في الإجازات (قراءة فقط)
+on:
+  schedule:
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -fsS "https://dpncgzsvsakmiadbiuht.supabase.co/rest/v1/marfa_state?id=eq.1&select=id" \
+            -H "apikey: sb_publishable_jWEYY7Mr54Jed7uxWdn_QA_ukuNmS34"

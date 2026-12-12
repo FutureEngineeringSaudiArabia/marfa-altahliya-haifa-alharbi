@@ -351,7 +351,7 @@ function addCamp(c){if(c&&c.slides&&!c.campAdded){if(!c.slides.some(x=>x.id=='c1
 function load(){try{const s=JSON.parse(localStorage.getItem('mn_cfg')||'null');if(s){addCamp(s);if(s.quiz&&!s.quiz.s){const m=BANK.find(b=>b.q==s.quiz.q);if(m)s.quiz.s=m.s}return {...structuredClone(DEF),...s}}}catch(e){}return structuredClone(DEF)}
 function lsAns(){try{return JSON.parse(localStorage.getItem('mn_ans')||'[]')}catch(e){return[]}}
 /* ---------- shared database (Supabase) ---------- */
-const SB={url:'https://dpncgzsvsakmiadbiuht.supabase.co',key:''};const SHARED=!!SB.key;
+const SB={url:'https://dpncgzsvsakmiadbiuht.supabase.co',key:'sb_publishable_jWEYY7Mr54Jed7uxWdn_QA_ukuNmS34'};const SHARED=!!SB.key;
 let adminPin=null,stateAt=null;
 function nd(t){return String(t).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
 async function sb(path,opt={}){if(!SHARED)throw new Error('offline');const r=await fetch(SB.url+'/rest/v1/'+path,{method:opt.method||'GET',headers:{apikey:SB.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok)throw new Error('db '+r.status);const t=await r.text();return t?JSON.parse(t):null}
@@ -668,7 +668,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080);$('#ap
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612122343';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='202612122345';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
