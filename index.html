@@ -366,7 +366,7 @@ async function getAll(){await flushPend();let l=[];try{l=(await rpc('marfa_answe
 async function getAnswers(qid){return (await getAll()).filter(a=>a.qid==qid)}
 async function saveImg(id,data){imgs[id]=data;try{localStorage.setItem('mn_img_'+id,data)}catch(e){}try{await rpc('marfa_save_img',{p_pin:adminPin,p_id:id,p_d:data})}catch(e){console.warn(e);flashErr()}}
 async function getImg(id){if(imgs[id])return imgs[id];try{const v=localStorage.getItem('mn_img_'+id);if(v)return imgs[id]=v}catch(e){}try{const r=await sb('marfa_images?id=eq.'+encodeURIComponent(id)+'&select=d');if(r&&r[0]){try{localStorage.setItem('mn_img_'+id,r[0].d)}catch(e){}return imgs[id]=r[0].d}}catch(e){}return null}
-async function pullState(){if(!$('#adm').hidden)return;try{const r=await sb('marfa_state?id=eq.1&select=data,updated_at');if(!r||!r[0])return;if(r[0].updated_at==stateAt)return;stateAt=r[0].updated_at;const d=r[0].data;if(!d||!d.title)return;let c={...structuredClone(DEF),...d};c=addCamp(c);c.pin=cfg.pin;cfg=c;try{localStorage.setItem('mn_cfg',JSON.stringify(cfg))}catch(e){}applyCfg();idx=0;next(0)}catch(e){console.warn(e)}}
+async function pullState(){if(!$('#adm').hidden)return;try{const r=await sb('marfa_state?id=eq.1&select=data,updated_at');if(!r||!r[0])return;if(r[0].updated_at==stateAt)return;stateAt=r[0].updated_at;const d=r[0].data;if(!d||!d.title)return;let c={...structuredClone(DEF),...d};c=addCamp(c);if(c.tt&&JSON.stringify(c.tt).includes('\u0639\u0628\u062f\u0629'))c.tt=structuredClone(TT0);c.pin=cfg.pin;cfg=c;try{localStorage.setItem('mn_cfg',JSON.stringify(cfg))}catch(e){}applyCfg();idx=0;next(0)}catch(e){console.warn(e)}}
 /* ---------- art ---------- */
 const ICON={
  mega:'<path d="M70 120l90-40v120l-90-40z" fill="#ffd45a"/><rect x="40" y="118" width="34" height="44" rx="8" fill="#fff"/><path d="M80 162l12 40h22l-10-40z" fill="#c9bcff"/><path d="M180 110q20 30 0 60M196 96q34 44 0 88" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>',
@@ -668,7 +668,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080);$('#ap
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612122355';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121223551';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
