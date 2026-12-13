@@ -552,7 +552,7 @@ hands:()=>bgS('#e6f7ff','#c6ebff')+`<rect x="60" y="20" width="150" height="26" 
 
 let awi=0;
 function awList(){return [...cfg.slides.filter(x=>x.on&&x.t=='msg').map(x=>({h:'رسالة اليوم',tt:x.tt,x:x.x,img:x.img,ic:'heart'})),...TIPS]}
-const FIMG={};
+const FIMG={};FACTS.forEach((f,i)=>{if(i<35)f.fi=i+1});
 const TIPI=['water','study','honest','bully','food','sleep','app','respect','quiet','clean','hands'];
 async function renderAw(){const L=awList();const t=L[awi%L.length];const img=t.img?await getImg(t.img):(t.sc&&TIPI.includes(t.sc)?'tips/'+t.sc+'.jpg':null);
  $('#aw').innerHTML=`<div class="fade" style="display:contents"><span class="chip">${esc(t.h)}</span><div class="ai">${img?`<img alt="" src="${esc(img)}">`:t.sc&&SCN[t.sc]?`<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCN[t.sc]()}</svg>`:art(t.ic)}</div><h4>${esc(t.tt)}</h4><p>${esc(t.x)}</p></div>`}
@@ -654,7 +654,7 @@ async function renderSlide(){const s=deck[idx];const q=cfg.quiz;let chip,h,x,ext
   if(s.qr&&QRS[s.qr]){if(deck[idx]!==s)return;$('#show').innerHTML=`<div class="mslide"><div class="mtxt"><div class="mhead"><img class="mlogo" alt="شعار تطبيق مستقبلهم" src="${MLOGO}"><div><span class="chip">${chip}</span><h2>تطبيق «مستقبلهم»</h2></div></div><p class="mint">تطبيق مجاني من <b>هيئة تقويم التعليم والتدريب</b> يستهدف <b>الطالبات وأولياء الأمور</b>، للتدرّب والتهيئة للاختبارات ومتابعة الأداء.</p><ul class="mfeat">${MFEAT.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul><div class="mrem">⏰ تذكير: ١٠ دقائق تدريب يوميًا في البيت تصنع الفرق</div></div></div>`+dotsNav();return}
   if(s.sample)extra+='<span class="tag">نموذج تجريبي</span>'}
  if(deck[idx]!==s)return;
- const fk=s.t=='fact';if(!img&&s.t=='fact'){const sb=(s.h||'').split('·').pop().trim();img=(FIMG[sb])||'tips/dyk.jpg'}$('#show').innerHTML=`<div class="slide${fk?' fact':''}"><div>${fk?'<div class="dyk">💡 هل تعلم؟</div>':''}<span class="chip">${fk?esc((s.h||'').split('·').pop().trim()):chip}</span><h2>${h}</h2>${x?`<p>${x}</p>`:''}${extra}</div><div class="art">${img?`<img alt="" src="${esc(img)}">`:art(ic)}</div></div>`+dotsNav()}
+ const fk=s.t=='fact';if(!img&&s.t=='fact'){const sb=(s.h||'').split('·').pop().trim();img=s.fi?'facts/f'+s.fi+'.jpg':(FIMG[sb]||'facts/f36.jpg')}$('#show').innerHTML=`<div class="slide${fk?' fact':''}"><div>${fk?'<div class="dyk">💡 هل تعلم؟</div>':''}<span class="chip">${fk?esc((s.h||'').split('·').pop().trim()):chip}</span><h2>${h}</h2>${x?`<p>${x}</p>`:''}${extra}</div><div class="art">${img?`<img alt="" src="${esc(img)}">`:art(ic)}</div></div>`+dotsNav()}
 function dotsNav(){return `<div class="dots">${deck.map((_,i)=>`<i class="${i==idx?'on':''}"></i>`).join('')}</div><div class="nav"><button type="button" data-nav="1" aria-label="السابق">›</button><button type="button" data-nav="-1" aria-label="التالي">‹</button></div>`}
 function next(d=1){buildDeck();idx=(idx+d+deck.length)%deck.length;renderSlide();clearTimeout(timer);timer=setTimeout(()=>next(1),deck[idx].vid?(+deck[idx].vd||60)*1000:(+cfg.dur||12)*1000*(['quiz','table','win'].includes(deck[idx].t)?2:1))}
 $('#show').addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n)next(+n.dataset.nav);if(e.target.closest('[data-quiz]'))openQuiz()});
@@ -896,7 +896,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131859';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
+const VER='202612131927';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
 }
 </script>
 </body>
