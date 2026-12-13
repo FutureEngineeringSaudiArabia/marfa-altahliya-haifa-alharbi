@@ -60,9 +60,9 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .stage .nx{white-space:nowrap;margin-top:10px;font-size:20px;color:#3a2600;background:var(--gold2);display:inline-block;border-radius:99px;padding:2px 16px}
 .side3{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;min-height:0}
 .day{padding:16px 22px;overflow:hidden;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.day h3{margin:0 0 8px;font-size:30px;color:var(--gold2)}
-.day ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-content:space-evenly}
-.day li{display:flex;justify-content:space-between;gap:8px;padding:7px 14px;border-radius:14px;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#ffffff12}
+.day h3{margin:0 0 4px;font-size:30px;color:var(--gold2)}
+.day ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:space-evenly;min-height:0}.day li{line-height:1.35}
+.day li{display:flex;justify-content:space-between;gap:8px;padding:5px 14px;border-radius:14px;font-size:23px;white-space:nowrap;font-variant-numeric:tabular-nums;background:#ffffff12}
 .day li.br{background:#ffd96633;color:var(--gold2)}
 .day li.now{background:#fff;color:var(--v);font-weight:700;box-shadow:0 0 22px #fff}
 .day li.done{opacity:.5}
@@ -720,7 +720,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121307104';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121307105';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
