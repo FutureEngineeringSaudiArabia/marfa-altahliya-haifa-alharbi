@@ -504,7 +504,21 @@ setInterval(()=>{awi++;renderAw()},15000);
 const WXI={sun:'<circle cx="12" cy="12" r="5" fill="#ffd966"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="#ffd966" stroke-width="2" stroke-linecap="round"/>',cloud:'<circle cx="8" cy="9" r="4" fill="#ffd966"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z" fill="#fff"/>',rain:'<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z" fill="#fff"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" stroke="#9fe8ff" stroke-width="2" stroke-linecap="round"/>',storm:'<path d="M7 14h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 14z" fill="#fff"/><path d="M12 15l-2 4h3l-2 4" stroke="#ffd966" stroke-width="2" fill="none"/>',fog:'<path d="M4 9h16M3 13h18M5 17h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',dust:'<path d="M3 9c4-3 8 3 12 0s5 0 6 0M3 14c4-3 8 3 12 0s5 0 6 0M5 19c3-2 6 2 9 0" stroke="#ffd9a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>'};
 function wxKind(c){return c==0?['sun','صحو']:c<=2?['cloud','غائم جزئيًا']:c==3?['cloud','غائم']:c<=48?['fog','ضباب']:c<=67||(c>=80&&c<=82)?['rain','أمطار']:c>=95?['storm','عواصف رعدية']:['cloud','غائم']}
 function showWx(t,k,lbl,hi,lo){const el=$('#wx');el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI[k]||WXI.sun}</svg><b>${esc(t)}°</b><span>ينبع · ${esc(lbl)}${hi!=null?`<br>العظمى <bdi>${esc(hi)}°</bdi> · الصغرى <bdi>${esc(lo)}°</bdi>`:''}</span>`;el.hidden=false}
-async function loadWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=24.0895&longitude=38.0618&current=temperature_2m,weather_code,cloud_cover&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FRiyadh');if(!r.ok)throw 0;const j=await r.json();const c=j.current;let[k,l]=wxKind(c.weather_code);if(c.weather_code<=3&&c.cloud_cover!=null){const cc=c.cloud_cover;[k,l]=cc<15?['sun','صحو']:cc<70?['cloud','غائم جزئيًا']:['cloud','غائم']}const d=j.daily||{};showWx(Math.round(c.temperature_2m),k,l,d.temperature_2m_max?Math.round(d.temperature_2m_max[0]):null,d.temperature_2m_min?Math.round(d.temperature_2m_min[0]):null);loadWx.ok=1;loadWx.at=Date.now()}catch(e){manualWx()}}
+async function tmo(u,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);try{return await fetch(u,{signal:c.signal,cache:'no-store'})}finally{clearTimeout(t)}}
+async function metarWx(){/* رصد فعلي من مطار ينبع (OEYN) */const r=await tmo('https://aviationweather.gov/api/data/metar?ids=OEYN&format=json&hours=3');if(!r.ok)throw 0;const a=await r.json();const m=a&&a[0];if(!m||m.temp==null)throw 0;
+ const ot=(m.obsTime?m.obsTime*1000:Date.parse(m.reportTime||''));if(ot&&Date.now()-ot>3*3600e3)throw 0;
+ const w=(m.wxString||'')+' '+(m.rawOb||'');const cv=(m.clouds||[]).map(c=>c.cover);let k,l;
+ if(/TS/.test(m.wxString||''))[k,l]=['storm','عواصف رعدية'];else if(/RA|DZ|SH/.test(m.wxString||''))[k,l]=['rain','أمطار'];else if(/DU|SA|DS|SS|HZ|PO/.test(m.wxString||''))[k,l]=['dust','غبار'];else if(/FG|BR/.test(m.wxString||''))[k,l]=['fog','ضباب'];
+ else if(cv.some(c=>c=='OVC'||c=='BKN'))[k,l]=['cloud','غائم'];else if(cv.some(c=>c=='SCT'||c=='FEW'))[k,l]=['cloud','غائم جزئيًا'];else[k,l]=['sun','صحو'];
+ return{t:Math.round(m.temp),k,l}}
+async function loadWx(){let hi=null,lo=null,om=null;
+ try{const r=await tmo('https://api.open-meteo.com/v1/forecast?latitude=24.0895&longitude=38.0618&current=temperature_2m,weather_code,cloud_cover&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FRiyadh&models=best_match,ecmwf_ifs025,gfs_seamless,icon_seamless');if(r.ok){const j=await r.json();const c=j.current||{};const pick=(base)=>Object.keys(c).filter(x=>x.startsWith(base)).map(x=>c[x]).filter(v=>v!=null);
+  const T=pick('temperature_2m');const C=pick('cloud_cover');const W=pick('weather_code');const d=j.daily||{};const H=Object.keys(d).filter(x=>x.startsWith('temperature_2m_max')).map(x=>d[x][0]).filter(v=>v!=null);const L=Object.keys(d).filter(x=>x.startsWith('temperature_2m_min')).map(x=>d[x][0]).filter(v=>v!=null);
+  if(H.length)hi=Math.round(Math.max(...H));if(L.length)lo=Math.round(Math.min(...L));
+  if(T.length){const t=Math.round(T.reduce((a,b)=>a+b,0)/T.length);const wc=W.length?Math.max(...W):0;let[k,l]=wxKind(wc);if(wc<=3){const cc=C.length?Math.max(...C):0;[k,l]=cc<10?['sun','صحو']:cc<60?['cloud','غائم جزئيًا']:['cloud','غائم']}om={t,k,l}}}}catch(e){}
+ let ob=null;try{ob=await metarWx()}catch(e){}
+ const v=ob||om;if(!v){manualWx();return}
+ showWx(v.t,v.k,v.l,hi,lo);loadWx.ok=1;loadWx.at=Date.now()}
 function manualWx(){if(!loadWx.at||Date.now()-loadWx.at>3*3600e3)$('#wx').hidden=true}
 function _oldWx(){if(loadWx.ok)return;const w=cfg.wx;if(w&&w.t!==''&&w.t!=null&&w.day==new Date().toDateString()){showWx(w.t,w.k||'sun',({sun:'صحو',cloud:'غائم',rain:'أمطار',storm:'عواصف رعدية',fog:'ضباب',dust:'غبار'})[w.k]||'')}else{const AV=[27,28,30,33,36,38,39,39,37,34,31,28];const mo=new Date().getMonth();const el=$('#wx');el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI.sun}</svg><b>${AV[mo]}°</b><span>ينبع · معدل ${esc(new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'long'}).format(new Date()))}</span>`;el.hidden=false}}
 loadWx();setInterval(loadWx,20*60*1000);
@@ -720,7 +734,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121307105';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121307146';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
