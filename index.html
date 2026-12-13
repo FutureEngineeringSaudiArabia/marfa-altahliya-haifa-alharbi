@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#4a46ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>مرفأ التحلية</title>
 <meta name="claude:search" content="شاشة مدرسية رقمية تفاعلية تعرض الساعة والتاريخ الهجري والميلادي والحصة الحالية لكل مرحلة مع عدّاد الدقائق المتبقية، وشرائح متناوبة للإعلانات والمبادرات والإنجازات والمناسبات والنصائح وهل تعلم. فيها سؤال أسبوعي تجيب عنه الطالبات باللمس، ولوحة تحكم برمز سري لتعديل المحتوى وأوقات الحصص ومراجعة الإجابات. تصميم مشرق بالبنفسجي والأزرق مع توهج وذهبي، يشبه شاشات اللافتات الرقمية في المدارس.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,6 +162,7 @@ footer{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-ite
 .ov{position:absolute;inset:0;background:#2a1f8a99;backdrop-filter:blur(6px);display:grid;place-items:center;padding:40px;z-index:10;color:var(--ink)}
 .ov[hidden]{display:none}
 .box{background:#fff;border-radius:34px;box-shadow:0 0 0 3px #c4f2ff,0 0 50px #8b5cffaa;width:1200px;max-width:100%;max-height:100%;overflow:auto;padding:44px 50px;position:relative}
+#wctl{position:fixed;top:0;left:14px;z-index:50;display:flex;gap:2px;padding:0 4px 4px;border-radius:0 0 12px 12px;background:#1b1350aa;opacity:.85;transition:opacity .2s}#wctl:hover{opacity:1}#wctl button{width:38px;height:26px;border:0;border-radius:0 0 8px 8px;background:transparent;color:#fff;font:700 15px/1 Tahoma,sans-serif;cursor:pointer}#wctl button[data-w=close]:hover{background:#e5484d}#wmsg{position:fixed;top:40px;left:8px;z-index:51;max-width:420px;background:#fff;color:#2b1a7a;border-radius:14px;padding:12px 16px;font-size:18px;box-shadow:0 10px 30px #0004}
 .x{position:absolute;top:18px;inset-inline-end:18px;width:60px;height:60px;border-radius:50%;border:0;background:var(--lav);font-size:26px}
 .box h2{margin:0 0 10px;font-size:44px;line-height:1.2}
 .box .chip{font-size:24px}
@@ -230,6 +236,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <div class="pinv" id="pinv"></div><div class="msg" id="pinm"></div>
   <div class="pin" id="pad"></div>
 </div></div>
+<div id="wctl" dir="ltr"><button type="button" data-w="close" title="إغلاق" aria-label="إغلاق">✕</button><button type="button" data-w="max" title="ملء الشاشة" aria-label="تكبير">▢</button><button type="button" data-w="min" title="تصغير" aria-label="تصغير">—</button></div><div id="wmsg" hidden></div>
 <div class="ov adm" id="adm" hidden><div class="box">
   <button class="x" type="button" data-close="adm" aria-label="إغلاق">✕</button>
   <h2>لوحة التحكم</h2>
@@ -670,11 +677,17 @@ function alert2(t){const m=document.createElement('p');m.className='msg';m.textC
 function shrink(f,type='image/jpeg'){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,(type=='image/png'?400:900)/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL(type,.72))};im.src=URL.createObjectURL(f)})}
 
 /* ---------- boot ---------- */
+function wmsg(t){const m=$('#wmsg');m.textContent=t;m.hidden=false;clearTimeout(wmsg.t);wmsg.t=setTimeout(()=>m.hidden=true,6000)}
+async function exitFs(){try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
+$('#wctl').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
+ if(w=='max'){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){wmsg('المتصفح لم يسمح بملء الشاشة، اضغطي F11')}}
+ if(w=='min'){await exitFs();wmsg('خرجتِ من ملء الشاشة. لتصغير النافذة بالكامل استخدمي زر التصغير في المتصفح أو زر الرئيسية في الشاشة.')}
+ if(w=='close'){await exitFs();window.close();setTimeout(()=>wmsg('المتصفح لا يسمح للموقع بإغلاق نفسه. أغلقيها من ✕ المتصفح أو زر الرجوع في الشاشة.'),400)}});
 function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#app');A.style.width=(W/k)+'px';A.style.height=(H/k)+'px';A.style.transform=`scale(${k})`}
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121300116';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121300158';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
