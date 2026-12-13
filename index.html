@@ -252,6 +252,15 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
 </div>
 
 <script>
+/* ساعة الشاشة دائمًا بتوقيت مكة (السعودية) مهما كان ضبط جهاز الشاشة، وتُصحَّح من ساعة الخادم */
+(function(){const RD=Date;let off=0;
+const shift=()=>off+(180+new RD().getTimezoneOffset())*60000;
+class SD extends RD{constructor(...a){if(a.length)super(...a);else super(RD.now()+shift())}static now(){return RD.now()+shift()}}
+window.Date=SD;
+async function sync(){try{const t0=RD.now();const r=await fetch('version.txt?t='+t0,{cache:'no-store'});const d=r.headers.get('date');if(d){const srv=RD.parse(d)+(RD.now()-t0)/2+500;const o=srv-RD.now();if(Math.abs(o)>3000)off=o;else off=0}}catch(e){}}
+sync();setInterval(sync,3600e3)})();
+</script>
+<script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -494,8 +503,8 @@ setInterval(()=>{awi++;renderAw()},15000);
 /* ---------- weather (Yanbu) ---------- */
 const WXI={sun:'<circle cx="12" cy="12" r="5" fill="#ffd966"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="#ffd966" stroke-width="2" stroke-linecap="round"/>',cloud:'<circle cx="8" cy="9" r="4" fill="#ffd966"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z" fill="#fff"/>',rain:'<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z" fill="#fff"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" stroke="#9fe8ff" stroke-width="2" stroke-linecap="round"/>',storm:'<path d="M7 14h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 14z" fill="#fff"/><path d="M12 15l-2 4h3l-2 4" stroke="#ffd966" stroke-width="2" fill="none"/>',fog:'<path d="M4 9h16M3 13h18M5 17h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',dust:'<path d="M3 9c4-3 8 3 12 0s5 0 6 0M3 14c4-3 8 3 12 0s5 0 6 0M5 19c3-2 6 2 9 0" stroke="#ffd9a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>'};
 function wxKind(c){return c==0?['sun','صحو']:c<=2?['cloud','غائم جزئيًا']:c==3?['cloud','غائم']:c<=48?['fog','ضباب']:c<=67||(c>=80&&c<=82)?['rain','أمطار']:c>=95?['storm','عواصف رعدية']:['cloud','غائم']}
-function showWx(t,k,lbl){const el=$('#wx');el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI[k]||WXI.sun}</svg><b>${esc(t)}°</b><span>ينبع · ${esc(lbl)}</span>`;el.hidden=false}
-async function loadWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=24.09&longitude=38.06&current=temperature_2m,weather_code&timezone=Asia%2FRiyadh');if(!r.ok)throw 0;const j=await r.json();const c=j.current;const[k,l]=wxKind(c.weather_code);showWx(Math.round(c.temperature_2m),k,l);loadWx.ok=1;loadWx.at=Date.now()}catch(e){manualWx()}}
+function showWx(t,k,lbl,hi,lo){const el=$('#wx');el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI[k]||WXI.sun}</svg><b>${esc(t)}°</b><span>ينبع · ${esc(lbl)}${hi!=null?`<br>العظمى <bdi>${esc(hi)}°</bdi> · الصغرى <bdi>${esc(lo)}°</bdi>`:''}</span>`;el.hidden=false}
+async function loadWx(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=24.0895&longitude=38.0618&current=temperature_2m,weather_code,cloud_cover&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FRiyadh');if(!r.ok)throw 0;const j=await r.json();const c=j.current;let[k,l]=wxKind(c.weather_code);if(c.weather_code<=3&&c.cloud_cover!=null){const cc=c.cloud_cover;[k,l]=cc<15?['sun','صحو']:cc<70?['cloud','غائم جزئيًا']:['cloud','غائم']}const d=j.daily||{};showWx(Math.round(c.temperature_2m),k,l,d.temperature_2m_max?Math.round(d.temperature_2m_max[0]):null,d.temperature_2m_min?Math.round(d.temperature_2m_min[0]):null);loadWx.ok=1;loadWx.at=Date.now()}catch(e){manualWx()}}
 function manualWx(){if(!loadWx.at||Date.now()-loadWx.at>3*3600e3)$('#wx').hidden=true}
 function _oldWx(){if(loadWx.ok)return;const w=cfg.wx;if(w&&w.t!==''&&w.t!=null&&w.day==new Date().toDateString()){showWx(w.t,w.k||'sun',({sun:'صحو',cloud:'غائم',rain:'أمطار',storm:'عواصف رعدية',fog:'ضباب',dust:'غبار'})[w.k]||'')}else{const AV=[27,28,30,33,36,38,39,39,37,34,31,28];const mo=new Date().getMonth();const el=$('#wx');el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI.sun}</svg><b>${AV[mo]}°</b><span>ينبع · معدل ${esc(new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'long'}).format(new Date()))}</span>`;el.hidden=false}}
 loadWx();setInterval(loadWx,20*60*1000);
@@ -711,7 +720,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121300261';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121307062';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
