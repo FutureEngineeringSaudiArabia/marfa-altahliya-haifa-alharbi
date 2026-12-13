@@ -533,7 +533,7 @@ loadWx();setInterval(loadWx,20*60*1000);
 let ac=null;
 function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}return ac}
 function tone(f,t0,d,v=.18,type='sine'){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.03);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
-const bell=()=>{if(!cfg.sound)return;tone(880,0,1.6);tone(660,.5,1.8);tone(880,1.1,2)};
+const bell=()=>{if(!cfg.sound)return;try{const a=new Audio('audio/chime_end.mp3?v=1');const pr=a.play();if(pr)pr.catch(()=>{tone(880,0,1.6);tone(660,.5,1.8)})}catch(e){}};
 const cheer=()=>{if(!cfg.sound)return;[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.5,.16,'triangle'))};
 let vOK=false;
 function unlockVoice(){audio();try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}vOK=true;const b=$('#vbtn');if(b){b.textContent='🔊';b.classList.remove('off')}}
@@ -547,12 +547,14 @@ const motiv=()=>MOTIV[Math.floor(Math.random()*MOTIV.length)];
 let lastAnn='';
 const AUDK=[['lineup','بداية الطابور الصباحي'],['p1','بداية الحصة الأولى'],['p2','بداية الحصة الثانية'],['p3','بداية الحصة الثالثة'],['p4','بداية الحصة الرابعة'],['p5','بداية الحصة الخامسة'],['p6','بداية الحصة السادسة'],['p7','بداية الحصة السابعة'],['motiv1','عبارة تحفيزية ١'],['motiv2','عبارة تحفيزية ٢'],['motiv3','عبارة تحفيزية ٣'],['motiv4','عبارة تحفيزية ٤'],['motiv5','عبارة تحفيزية ٥']];
 const audEl=new Audio();
-async function audSrc(k){const id=(cfg.aud||{})[k];if(!id)return null;return await getImg(id)}
+const AUDF=['lineup','p1','p2','p3','p4','p5','p6','p7'];
+async function audSrc(k){const id=(cfg.aud||{})[k];if(id){const d=await getImg(id);if(d)return d}return AUDF.includes(k)?'audio/'+k+'.mp3?v=1':null}
+function chime(n){return playUrl('audio/chime_'+n+'.mp3?v=1')}
 function playUrl(u){return new Promise(r=>{try{audEl.src=u;audEl.volume=1;audEl.onended=r;audEl.onerror=r;const pr=audEl.play();if(pr)pr.catch(r)}catch(e){r()}})}
 async function playSeq(keys,fallback){if(cfg.voice===false)return;const motK=AUDK.map(a=>a[0]).filter(k=>k.startsWith('motiv')&&(cfg.aud||{})[k]);
  const ks=keys.map(k=>k=='motiv'?(motK.length?motK[Math.floor(Math.random()*motK.length)]:null):k).filter(Boolean);
  const urls=[];for(const k of ks){const u=await audSrc(k);if(u)urls.push(u)}
- tone(659,0,.5,.16);tone(880,.35,.7,.16);await new Promise(r=>setTimeout(r,1100));
+ await chime(keys[0]=='lineup'?'lineup':'start');await new Promise(r=>setTimeout(r,250));
  if(urls.length){for(const u of urls)await playUrl(u)}else say(fallback)}
 function annFor(st,x,i,P){const prev=P[i-1];const n=x.n;
  if(n.includes('الطابور'))return 'صباح الخير يا بنات. بداية الطابور الصباحي. '+motiv();
@@ -772,7 +774,7 @@ function shrink(f,type='image/jpeg'){return new Promise(r=>{const im=new Image()
 /* ---------- boot ---------- */
 function wmsg(t){const m=$('#wmsg');m.textContent=t;m.hidden=false;clearTimeout(wmsg.t);wmsg.t=setTimeout(()=>m.hidden=true,6000)}
 async function exitFs(){try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
-$('#vbtn').addEventListener('click',e=>{e.stopPropagation();unlockVoice();announce('تم تفعيل الصوت في شاشة مرفأ التحلية.')});
+$('#vbtn').addEventListener('click',e=>{e.stopPropagation();unlockVoice();chime('start')});
 $('#wctl').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
  if(w=='max'){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){wmsg('المتصفح لم يسمح بملء الشاشة، اضغطي F11')}}
  if(w=='min'){await exitFs();wmsg('خرجتِ من ملء الشاشة. لتصغير النافذة بالكامل استخدمي زر التصغير في المتصفح أو زر الرئيسية في الشاشة.')}
@@ -782,7 +784,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131616';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
+const VER='202612131714';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
