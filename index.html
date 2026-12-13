@@ -388,7 +388,7 @@ async function getAll(){await flushPend();let l=[];try{l=(await rpc('marfa_answe
 async function getAnswers(qid){return (await getAll()).filter(a=>a.qid==qid)}
 async function saveImg(id,data){imgs[id]=data;try{localStorage.setItem('mn_img_'+id,data)}catch(e){}try{await rpc('marfa_save_img',{p_pin:adminPin,p_id:id,p_d:data})}catch(e){console.warn(e);flashErr()}}
 async function getImg(id){if(imgs[id])return imgs[id];try{const v=localStorage.getItem('mn_img_'+id);if(v)return imgs[id]=v}catch(e){}try{const r=await sb('marfa_images?id=eq.'+encodeURIComponent(id)+'&select=d');if(r&&r[0]){try{localStorage.setItem('mn_img_'+id,r[0].d)}catch(e){}return imgs[id]=r[0].d}}catch(e){}return null}
-async function pullState(){if(!$('#adm').hidden)return;try{const r=await sb('marfa_state?id=eq.1&select=data,updated_at');if(!r||!r[0])return;if(r[0].updated_at==stateAt)return;stateAt=r[0].updated_at;const d=r[0].data;if(!d||!d.title)return;let c={...structuredClone(DEF),...d};c=addCamp(c);if(c.tt&&JSON.stringify(c.tt).includes('\u0639\u0628\u062f\u0629'))c.tt=structuredClone(TT0);c.pin=cfg.pin;cfg=c;try{localStorage.setItem('mn_cfg',JSON.stringify(cfg))}catch(e){}applyCfg();idx=0;next(0)}catch(e){console.warn(e)}}
+async function pullState(){if(!$('#adm').hidden)return;try{const r=await sb('marfa_state?id=eq.1&select=data,updated_at');if(!r||!r[0])return;if(r[0].updated_at==stateAt)return;stateAt=r[0].updated_at;const d=r[0].data;if(!d||!d.title)return;let c={...structuredClone(DEF),...d};c=addCamp(c);if(c.tt&&JSON.stringify(c.tt).includes('\u0639\u0628\u062f\u0629'))c.tt=structuredClone(TT0);c.pin=cfg.pin;cfg=c;try{localStorage.setItem('mn_cfg',JSON.stringify(cfg))}catch(e){}applyCfg();idx=0;next(0);loadWx()}catch(e){console.warn(e)}}
 /* ---------- art ---------- */
 const ICON={
  mega:'<path d="M70 120l90-40v120l-90-40z" fill="#ffd45a"/><rect x="40" y="118" width="34" height="44" rx="8" fill="#fff"/><path d="M80 162l12 40h22l-10-40z" fill="#c9bcff"/><path d="M180 110q20 30 0 60M196 96q34 44 0 88" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>',
@@ -514,10 +514,12 @@ async function metarWx(){/* رصد فعلي من مطار ينبع (OEYN) */cons
 async function loadWx(){let hi=null,lo=null,om=null;
  try{const r=await tmo('https://api.open-meteo.com/v1/forecast?latitude=24.0895&longitude=38.0618&current=temperature_2m,weather_code,cloud_cover&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=Asia%2FRiyadh&models=best_match,ecmwf_ifs025,gfs_seamless,icon_seamless');if(r.ok){const j=await r.json();const c=j.current||{};const pick=(base)=>Object.keys(c).filter(x=>x.startsWith(base)).map(x=>c[x]).filter(v=>v!=null);
   const T=pick('temperature_2m');const C=pick('cloud_cover');const W=pick('weather_code');const d=j.daily||{};const H=Object.keys(d).filter(x=>x.startsWith('temperature_2m_max')).map(x=>d[x][0]).filter(v=>v!=null);const L=Object.keys(d).filter(x=>x.startsWith('temperature_2m_min')).map(x=>d[x][0]).filter(v=>v!=null);
-  if(H.length)hi=Math.round(Math.max(...H));if(L.length)lo=Math.round(Math.min(...L));
-  if(T.length){const t=Math.round(T.reduce((a,b)=>a+b,0)/T.length);const wc=W.length?Math.max(...W):0;let[k,l]=wxKind(wc);if(wc<=3){const cc=C.length?Math.max(...C):0;[k,l]=cc<10?['sun','صحو']:cc<60?['cloud','غائم جزئيًا']:['cloud','غائم']}om={t,k,l}}}}catch(e){}
+  if(d.temperature_2m_max)hi=Math.round(d.temperature_2m_max[0]);if(d.temperature_2m_min)lo=Math.round(d.temperature_2m_min[0]);
+  if(T.length){const t=Math.round(c.temperature_2m!=null?c.temperature_2m:T[0]);const wc=W.length?Math.max(...W):0;let[k,l]=wxKind(wc);if(wc<=3){const cc=C.length?Math.max(...C):0;[k,l]=cc<10?['sun','صحو']:cc<60?['cloud','غائم جزئيًا']:['cloud','غائم']}om={t,k,l}}}}catch(e){}
  let ob=null;try{ob=await metarWx()}catch(e){}
- const v=ob||om;if(!v){manualWx();return}
+ let v=om||ob;if(om&&ob&&ob.k!='sun')v={...om,k:ob.k,l:ob.l};
+ const ov=cfg.wxo;if(ov&&ov.day==new Date().toDateString()&&ov.k){const L={sun:'صحو',pc:'غائم جزئيًا',cloud:'غائم',dust:'غبار',rain:'أمطار',storm:'عواصف رعدية',fog:'ضباب'};v={...(v||{t:''}),k:ov.k=='pc'?'cloud':ov.k,l:L[ov.k]}}
+ if(!v||v.t===''){manualWx();return}
  showWx(v.t,v.k,v.l,hi,lo);loadWx.ok=1;loadWx.at=Date.now()}
 function manualWx(){if(!loadWx.at||Date.now()-loadWx.at>3*3600e3)$('#wx').hidden=true}
 function _oldWx(){if(loadWx.ok)return;const w=cfg.wx;if(w&&w.t!==''&&w.t!=null&&w.day==new Date().toDateString()){showWx(w.t,w.k||'sun',({sun:'صحو',cloud:'غائم',rain:'أمطار',storm:'عواصف رعدية',fog:'ضباب',dust:'غبار'})[w.k]||'')}else{const AV=[27,28,30,33,36,38,39,39,37,34,31,28];const mo=new Date().getMonth();const el=$('#wx');el.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${WXI.sun}</svg><b>${AV[mo]}°</b><span>ينبع · معدل ${esc(new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'long'}).format(new Date()))}</span>`;el.hidden=false}}
@@ -648,6 +650,7 @@ async function drawAdmin(){drawTabs();const P=$('#pane');const q=cfg.quiz;
   
   <div class="row"><label>مدة الشريحة (ثانية)<input type="number" id="c5" value="${cfg.dur}"></label><label>رمز سري جديد (اتركيه فارغًا إن لم تغيّريه)<input id="c6" inputmode="numeric" value=""></label><label>الأصوات<select id="c9"><option value="1" ${cfg.sound?'selected':''}>مفعّلة</option><option value="0" ${cfg.sound?'':'selected'}>مطفأة</option></select></label></div>
 
+  <div class="row"><label>حالة الجو اليوم (اختياري)<select id="wxo">${[['','تلقائي من الإنترنت'],['sun','صحو'],['pc','غائم جزئيًا'],['cloud','غائم'],['dust','غبار'],['rain','أمطار'],['storm','عواصف رعدية'],['fog','ضباب']].map(([v,l])=>`<option value="${v}" ${(cfg.wxo&&cfg.wxo.day==new Date().toDateString()?cfg.wxo.k:'')==v?'selected':''}>${l}</option>`).join('')}</select></label></div><p class="note">الطقس يتحدث تلقائيًا. لو شفتِ الوصف لا يطابق السماء، اختاري الحالة هنا وتبقى لليوم فقط، وترجع تلقائية بكرة.</p>
   <div class="row"><label>شعار المدرسة<input type="file" id="ls" accept="image/*"></label><label>شعار الوزارة<input type="file" id="lm" accept="image/*"></label><label>لون الشعارات<select id="lgy">${[['white','أبيض'],['color','الألوان الأصلية'],['gray','رمادي']].map(([v,l])=>`<option value="${v}" ${(cfg.logos?.mode||'white')==v?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="sec dang" type="button" data-act="nologo">إزالة الشعارات</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="button" data-act="csave">حفظ</button><button class="sec" type="button" data-act="tbell">تجربة الجرس</button><button class="sec" type="button" data-act="full">ملء الشاشة</button><button class="sec dang" type="button" data-act="reset">استعادة الإعدادات الأصلية</button></div>
@@ -661,6 +664,7 @@ pane.addEventListener('change',e=>{const t=e.target;
  if(t.id=='si'&&t.files[0]){shrink(t.files[0]).then(d=>{edit._img=d;$('#sim').textContent='تم اختيار صورة، اضغطي حفظ.'})}
  if(t.id=='eo'){cfg.quiz.open=t.value;save()}
  if((t.id=='ls'||t.id=='lm')&&t.files[0]){shrink(t.files[0],'image/png').then(async d=>{const id=uid();await saveImg(id,d);cfg.logos=cfg.logos||{};cfg.logos.hide=false;cfg.logos[t.id=='ls'?'s':'m']=id;await save()})}
+ if(t.id=='wxo'){cfg.wxo={k:t.value,day:new Date().toDateString()};save().then(loadWx)}
  if(t.id=='lgy'){cfg.logos=cfg.logos||{};cfg.logos.mode=t.value;cfg.logos.gray=false;save()}});
 pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const A=b.dataset.act;const q=cfg.quiz;
  if(b.dataset.attc){ttc=b.dataset.attc;drawAdmin();return}
@@ -734,7 +738,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121307146';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121307177';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
