@@ -127,6 +127,7 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .cslide p{margin:0;font-size:32px;line-height:1.6;color:#2a3d33}
 .poster{height:520px;aspect-ratio:9/16;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #d9b24a,0 0 30px #1f9d5577}.poster img{width:100%;height:100%;object-fit:cover}
 /* slides */
+.showw{position:relative;display:grid;min-width:0;min-height:0}.ctl{position:absolute;top:-20px;left:50%;transform:translateX(-50%);z-index:3;padding:6px 34px;border-radius:99px;font-size:27px;font-weight:800;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2600;box-shadow:0 0 0 3px #fff,0 0 20px #f0b32388;white-space:nowrap}
 .show{position:relative;overflow:hidden;display:grid;background:linear-gradient(150deg,#ffffff 0,#f3efff 60%,#e7f0ff 100%);border-radius:36px;box-shadow:0 0 0 3px #c4f2ff,0 0 26px #9fe8ff,0 0 80px #8b5cffaa;color:var(--ink)}
 .slide{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:center;gap:40px;padding:44px 48px 70px;animation:in .7s ease}
 @keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -241,7 +242,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <div class="pb pnl"><div class="info" id="pinfo"></div><div id="segs"></div></div>
   <main>
     <aside class="aw pnl" id="aw"></aside>
-    <section class="show" id="show" aria-live="polite"></section>
+    <div class="showw"><section class="show" id="show" aria-live="polite"></section><div class="ctl" id="ctl">أخبار المرفأ</div></div>
     <aside class="day pnl" id="day"></aside>
   </main>
   <footer class="pnl">
@@ -659,10 +660,11 @@ function next(d=1){buildDeck();idx=(idx+d+deck.length)%deck.length;renderSlide()
 $('#show').addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n)next(+n.dataset.nav);if(e.target.closest('[data-quiz]'))openQuiz()});
 
 /* ---------- header/ticker ---------- */
+function drawCtl(){const e=$('#ctl');if(!e)return;const t=cfg.ctitle??'أخبار المرفأ';e.textContent=t;e.hidden=!t}
 async function drawLogos(){const L=cfg.logos||{};for(const[k,el]of[['s','#lgs'],['m','#lgm']]){const im=$(el);const d=(L[k]?await getImg(L[k]):null)||(L.hide?null:(k=='s'?LOGO_S:LOGO_M));im.hidden=!d;if(d)im.src=d;const md=L.mode||(L.gray?'gray':'white');im.classList.toggle('gray',md=='gray');im.classList.toggle('white',md=='white')}}
 function applyCfg(){{const c1=(cfg.content||[]).find(c=>c.id=='c1');if(c1&&!c1.files)c1.files=CAMPF}if(cfg.slides&&!cfg.slides.some(x=>x.id=='sm')){const d=DEF.slides.find(x=>x.id=='sm');if(d)cfg.slides.splice(1,0,structuredClone(d))}(cfg.stages||[]).forEach(st=>{const g=st.gen||{};if((!g.lineup&&g.start=='07:30'&&+g.len==40&&+g.count==7&&+g.breakAfter==3&&+g.breakLen==30)||(g.lineup=='07:15'&&g.start=='07:30'&&+g.len==40&&+g.count==6&&+g.breakLen==20)){st.gen={...G0};st.p=gen(G0)}});(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
  const tk=$('#tk');const tks=[...cfg.ticker.filter(Boolean),...CREDITS].map(t=>`<span>${esc(t)}</span>`).join('');tk.innerHTML=tks+tks;tk.style.animationDuration=Math.max(20,cfg.ticker.join('').length*.28)+'s';
- $('#qbtn').style.visibility=quizOpen(new Date())?'visible':'hidden';drawLogos();renderAw();if(typeof manualWx=='function')manualWx();tick(true);buildDeck();renderSlide()}
+ $('#qbtn').style.visibility=quizOpen(new Date())?'visible':'hidden';drawLogos();drawCtl();renderAw();if(typeof manualWx=='function')manualWx();tick(true);buildDeck();renderSlide()}
 let lastBell='';
 function tick(force){const now=new Date();let h=now.getHours(),ap=h<12?'ص':'م';$('#time').innerHTML=`${(h%12||12)}:${pad2(now.getMinutes())}<small>${ap}</small>`;
  $('#date').innerHTML=`<b>${esc(wd.format(now))}</b> · ${esc(hijri.format(now))} · ${esc(greg.format(now))}`;
@@ -894,7 +896,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131857';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
+const VER='202612131859';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
 }
 </script>
 </body>
