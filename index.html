@@ -162,9 +162,9 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:ce
 .fb{border:0;border-radius:99px;padding:10px 28px;min-height:64px;font-size:26px;font-weight:700;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2600;white-space:nowrap;box-shadow:0 0 20px #f0b32388}
 .lnch{display:flex;gap:10px}.lnch .fb{font-size:22px;padding:8px 18px;min-height:58px}
 #vov[hidden]{display:none}
-.anth{position:absolute;inset:0;overflow:hidden;background:#0b3d24;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.anth{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 70% 40%,#1f7a4a,#0b3d24 70%);display:grid;grid-template-columns:1fr 1fr;align-items:center}
 .anth .bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.55) saturate(1.2)}
-.anth .fg{grid-column:2;grid-row:1;height:820px!important;position:relative;z-index:1;justify-self:center;height:78vh;max-height:840px;aspect-ratio:1;object-fit:cover;border-radius:34px;box-shadow:0 0 0 3px #ffffff55,0 30px 60px #0008}
+.anth .fg{grid-column:2;grid-row:1;height:960px!important;width:auto!important;aspect-ratio:512/910!important;object-fit:contain!important;background:#000;position:relative;z-index:1;justify-self:center;height:78vh;max-height:840px;aspect-ratio:1;object-fit:cover;border-radius:34px;box-shadow:0 0 0 3px #ffffff55,0 30px 60px #0008}
 .anth .lyr{grid-column:1;grid-row:1;margin-right:70px;margin-left:40px;display:grid;gap:10px;z-index:2;background:#0b2f5c66;backdrop-filter:blur(6px);border-radius:34px;padding:34px 40px;box-shadow:0 0 0 2px #ffffff40}
 .anth .lyr p{margin:0;font-size:50px;white-space:nowrap;font-weight:800;color:#ffffffa8;line-height:1.45;transition:all .6s;text-shadow:0 2px 10px #0006}
 .anth .lyr p.done{color:#fff}.anth .lyr p.on{color:#ffe17a;transform:scale(1.06);transform-origin:right center;text-shadow:0 0 24px #ffd24a99,0 2px 10px #0006}
@@ -711,12 +711,12 @@ const SAFLAG='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcv
 const ANTHEM=['سارعي للمجدِ والعلياء','مجّدي لخالقِ السماء','وارفعي الخفّاقَ الأخضر','يحملُ النورَ المسطّر','ردّدي اللهُ أكبر يا موطني','موطني.. عشتَ فخرَ المسلمين','عاشَ المليك.. للعلمِ والوطن'];
 let anT=[];function closeAn(){anT.forEach(clearTimeout);anT=[];$('#vov').hidden=true;$('#vov').innerHTML=''}
 function openAnthem(){const o=$('#vov');anT.forEach(clearTimeout);anT=[];const src=(cfg.vids||{}).an||'video/anthem.mp4';
- o.innerHTML=`<div class="anth"><video class="bg" src="${esc(src)}" autoplay muted loop playsinline></video><video class="fg" src="${esc(src)}" autoplay muted playsinline></video>
+ o.innerHTML=`<div class="anth"><video class="fg" src="${esc(src)}" autoplay muted playsinline></video>
  <div class="lyr">${ANTHEM.map((l,i)=>`<p data-l="${i}">${l}</p>`).join('')}</div><h3>🇸🇦 النشيد الوطني السعودي</h3></div><button class="x" type="button" aria-label="إغلاق">✕</button>`;o.hidden=false;
- const fg=o.querySelector('.fg'),bg=o.querySelector('.bg');const ps=o.querySelectorAll('.lyr p');
+ const fg=o.querySelector('.fg');const ps=o.querySelectorAll('.lyr p');
  const run=dur=>{const step=Math.max(3,(dur-2.5)/ps.length)*1000;ps.forEach((p,i)=>anT.push(setTimeout(()=>{ps.forEach(x=>x.classList.remove('on'));p.classList.add('on','done')},1200+i*step)));anT.push(setTimeout(()=>ps.forEach(x=>x.classList.remove('on')),1200+ps.length*step))};
  let st=0;const go=()=>{if(st++)return;run(isFinite(fg.duration)&&fg.duration>5?fg.duration:42)};fg.addEventListener('loadedmetadata',go);setTimeout(go,1500);
- fg.addEventListener('timeupdate',()=>{if(Math.abs(bg.currentTime-fg.currentTime)>.4)bg.currentTime=fg.currentTime});
+ 
  fg.addEventListener('ended',()=>anT.push(setTimeout(closeAn,2500)));fg.addEventListener('error',()=>{run(42);anT.push(setTimeout(closeAn,45000))})}
 $('#anbtn').addEventListener('click',openAnthem);
 const AZK=[['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ','رواه مسلم'],
@@ -884,7 +884,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131835';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
+const VER='202612131837';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
