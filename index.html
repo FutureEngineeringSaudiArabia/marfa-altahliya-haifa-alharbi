@@ -667,7 +667,7 @@ function drawQuiz(){const X='<button class="x" type="button" data-close="quiz" a
  const L=dayQs(qs.stg);const st=`<div class="qstep">${L.map((_,i)=>`<i class="${i<=qs.i?'on':''}"></i>`).join('')}<i class="${qs.i>=L.length?'on':''}"></i></div>`;
  if(qs.i<L.length){const q=L[qs.i];const P=permOf(q.q);const dr=isLtr(q.q)?'ltr':'rtl';
   B.innerHTML=X+`<span class="chip">${esc(QST[qs.stg].n)} · ${esc(q.s)} · السؤال ${qs.i+1} من ${L.length}</span>${st}<h2 style="margin-top:12px" dir="${dr}">${esc(q.q)}</h2>
-  <div class="ans">${P.map((oi,j)=>`<button type="button" data-a="${oi}" dir="${isLtr(q.o[oi])?'ltr':'rtl'}" class="${qs.ans[qs.i]===oi?'sel':''}">${dr=='ltr'?'ABCD'[j]+') ':'أبجد'[j]+') '}${esc(q.o[oi])}</button>`).join('')}</div>
+  <div class="ans">${P.map((oi,j)=>`<button type="button" data-a="${oi}" dir="${dr}" class="${qs.ans[qs.i]===oi?'sel':''}">${dr=='ltr'?'ABCD'[j]+') ':'أبجد'[j]+') '}<bdi dir="${isLtr(q.o[oi])?'ltr':'auto'}">${esc(q.o[oi])}</bdi></button>`).join('')}</div>
   <button class="sec" type="button" data-back>${qs.i?'السابق':'تغيير المرحلة'}</button>`;return}
  B.innerHTML=X+`<span class="chip">${esc(QST[qs.stg].n)} · الخطوة الأخيرة</span>${st}<h2 style="margin-top:12px">أحسنتِ! بقي اسمك وصفك</h2>
  <div class="row"><label>اكتبي اسمك الأول فقط<input id="qn" maxlength="20" autocomplete="off" value="${esc(qs.n||'')}"></label>
@@ -862,7 +862,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131754';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
+const VER='202612131755';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
