@@ -271,9 +271,9 @@ const fmt=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60,ap=h<12?'ص'
 const sh=m=>{let h=Math.floor(m/60)%12||12;return h+':'+pad2(m%60)};
 const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة'];
 
-function gen(o){const out=[];let t=toMin(o.start);for(let i=0;i<o.count;i++){out.push({n:'الحصة '+ORD[i],s:hm(t),e:hm(t+ +o.len),k:'p'});t+= +o.len;if(i+1==o.breakAfter){out.push({n:'الفسحة',s:hm(t),e:hm(t+ +o.breakLen),k:'b'});t+= +o.breakLen}}return out}
+function gen(o){const out=[];let t=toMin(o.start);if(o.lineup&&toMin(o.lineup)<t)out.push({n:'الطابور الصباحي',s:o.lineup,e:o.start,k:'b'});for(let i=0;i<o.count;i++){out.push({n:'الحصة '+ORD[i],s:hm(t),e:hm(t+ +o.len),k:'p'});t+= +o.len;if(i+1==o.breakAfter){out.push({n:'الفسحة',s:hm(t),e:hm(t+ +o.breakLen),k:'b'});t+= +o.breakLen}}return out}
 function hm(m){return pad2(Math.floor(m/60)%24)+':'+pad2(m%60)}
-const G0={start:'07:30',len:40,count:7,breakAfter:3,breakLen:30};
+const G0={lineup:'07:15',start:'07:30',len:40,count:6,breakAfter:3,breakLen:20};
 
 const SUBJ=['العلوم','الرياضيات','لغتي','اللغة الإنجليزية','الدراسات الاجتماعية'];
 const BANK=[
@@ -551,7 +551,7 @@ $('#show').addEventListener('click',e=>{const n=e.target.closest('[data-nav]');i
 
 /* ---------- header/ticker ---------- */
 async function drawLogos(){const L=cfg.logos||{};for(const[k,el]of[['s','#lgs'],['m','#lgm']]){const im=$(el);const d=(L[k]?await getImg(L[k]):null)||(L.hide?null:(k=='s'?LOGO_S:LOGO_M));im.hidden=!d;if(d)im.src=d;const md=L.mode||(L.gray?'gray':'white');im.classList.toggle('gray',md=='gray');im.classList.toggle('white',md=='white')}}
-function applyCfg(){(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+function applyCfg(){(cfg.stages||[]).forEach(st=>{const g=st.gen||{};if(!g.lineup&&g.start=='07:30'&&+g.len==40&&+g.count==7&&+g.breakAfter==3&&+g.breakLen==30){st.gen={...G0};st.p=gen(G0)}});(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
  const tk=$('#tk');const tks=[...cfg.ticker.filter(Boolean),...CREDITS].map(t=>`<span>${esc(t)}</span>`).join('');tk.innerHTML=tks+tks;tk.style.animationDuration=Math.max(20,cfg.ticker.join('').length*.28)+'s';
  $('#qbtn').style.visibility=quizOpen(new Date())?'visible':'hidden';drawLogos();renderAw();if(typeof manualWx=='function')manualWx();tick(true);buildDeck();renderSlide()}
 let lastBell='';
@@ -624,7 +624,7 @@ async function drawAdmin(){drawTabs();const P=$('#pane');const q=cfg.quiz;
   <button class="pri" type="button" data-act="ssave">حفظ</button> <button class="sec" type="button" data-act="sback">رجوع</button>`;return}
   P.innerHTML=`<button class="pri" type="button" data-act="sadd">+ إضافة شريحة</button><p class="note">إذا لم يوجد إعلان أو مناسبة تُعرض نصائح (صحة، مذاكرة، قيم، أمانة، ضد التنمر) ومعلومات «هل تعلم» تلقائيًا. الشرائح الموسومة «نموذج» محتوى تجريبي للتعديل.</p>
   <div class="list">${cfg.slides.map((s,i)=>`<div class="it"><div><b>${TYPES[s.t]}</b> · ${esc(s.tt)} ${s.sample?'<span class="note">(نموذج)</span>':''} ${s.d?`<span class="note">${esc(s.d)}</span>`:''}</div><div class="acts"><button class="sec" type="button" data-s="on" data-i="${i}">${s.on?'إخفاء':'إظهار'}</button><button class="sec" type="button" data-s="ed" data-i="${i}">تعديل</button><button class="sec dang" type="button" data-s="del" data-i="${i}">حذف</button></div></div>`).join('')}</div>`}
- if(tab=='time'){P.innerHTML='<p class="note">أوقات واحدة للمدرسة كلها (المتوسط والثانوي).</p>'+cfg.stages.slice(0,1).map((st,k)=>`<h3>${esc(st.name)}</h3><div class="row"><label>بداية الحصة الأولى<input type="time" id="g${k}s" value="${esc(st.gen.start)}"></label><label>مدة الحصة (دقيقة)<input type="number" id="g${k}l" value="${st.gen.len}"></label><label>عدد الحصص<input type="number" id="g${k}c" value="${st.gen.count}"></label><label>الفسحة بعد الحصة<input type="number" id="g${k}b" value="${st.gen.breakAfter}"></label><label>مدة الفسحة<input type="number" id="g${k}bl" value="${st.gen.breakLen}"></label></div>
+ if(tab=='time'){P.innerHTML='<p class="note">أوقات واحدة للمدرسة كلها (المتوسط والثانوي).</p>'+cfg.stages.slice(0,1).map((st,k)=>`<h3>${esc(st.name)}</h3><div class="row"><label>بداية الطابور الصباحي<input type="time" id="g${k}a" value="${esc(st.gen.lineup||'')}"></label><label>بداية الحصة الأولى<input type="time" id="g${k}s" value="${esc(st.gen.start)}"></label><label>مدة الحصة (دقيقة)<input type="number" id="g${k}l" value="${st.gen.len}"></label><label>عدد الحصص<input type="number" id="g${k}c" value="${st.gen.count}"></label><label>الفسحة بعد الحصة<input type="number" id="g${k}b" value="${st.gen.breakAfter}"></label><label>مدة الفسحة<input type="number" id="g${k}bl" value="${st.gen.breakLen}"></label></div>
   <button class="sec" type="button" data-gen="${k}">توليد الجدول من هذه القيم</button> 
   <div class="scroll"><table><thead><tr><th>الاسم</th><th>من</th><th>إلى</th><th>فسحة؟</th><th></th></tr></thead><tbody>${st.p.map((p,i)=>`<tr><td><input data-p="${k},${i},n" value="${esc(p.n)}"></td><td><input type="time" data-p="${k},${i},s" value="${esc(p.s)}"></td><td><input type="time" data-p="${k},${i},e" value="${esc(p.e)}"></td><td><input type="checkbox" style="width:24px;min-height:24px" data-p="${k},${i},k" ${p.k=='b'?'checked':''}></td><td><button class="sec dang" type="button" data-prm="${k},${i}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="sec" type="button" data-padd="${k}">+ إضافة صف</button>`).join('<hr style="border:0;border-top:1px solid #e6e0ff;margin:20px 0">')+'<p class="note">تُحفظ التعديلات في الجدول فورًا. الجرس الهادئ يرن قبل نهاية كل حصة بدقيقة وقبل نهاية الفسحة بثلاث دقائق.</p>'}
  if(tab=='tt'){if(!ttc)ttc=CK[0];P.innerHTML=`<div class="tabs">${CK.map(k=>`<button type="button" data-attc="${k}" class="${ttc==k?'on':''}">${esc(cname(k))}</button>`).join('')}</div><p class="note">اكتبي في كل خانة: المادة – اسم المعلمة. يُحفظ التعديل فورًا.</p>${ttGrid(ttc,true)}`}
@@ -662,7 +662,7 @@ pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
  if(A=='sback'){edit=null;drawAdmin()}
  if(A=='ssave'){const s=edit;s.t=$('#st').value;s.d=$('#sd').value;s.tt=$('#stt').value.trim();s.h=$('#sh').value.trim()||(s.t=='camp'?'حملة':'');s.x=$('#sx').value.trim();s.sample=false;if(!s.tt)return alert2('اكتبي العنوان');if(s._img){const id=uid();await saveImg(id,s._img);s.img=id}delete s._img;delete s.ic;
   const i=cfg.slides.findIndex(x=>x.id==s.id);if(i>=0)cfg.slides[i]=s;else cfg.slides.push(s);edit=null;await save();drawAdmin()}
- if(b.dataset.gen){const k=+b.dataset.gen;const g={start:$(`#g${k}s`).value,len:+$(`#g${k}l`).value,count:+$(`#g${k}c`).value,breakAfter:+$(`#g${k}b`).value,breakLen:+$(`#g${k}bl`).value};cfg.stages[k].gen=g;cfg.stages[k].p=gen(g);await save();drawAdmin()}
+ if(b.dataset.gen){const k=+b.dataset.gen;const g={lineup:$(`#g${k}a`).value,start:$(`#g${k}s`).value,len:+$(`#g${k}l`).value,count:+$(`#g${k}c`).value,breakAfter:+$(`#g${k}b`).value,breakLen:+$(`#g${k}bl`).value};cfg.stages[k].gen=g;cfg.stages[k].p=gen(g);await save();drawAdmin()}
  if(A=='copy'){cfg.stages[1].gen={...cfg.stages[0].gen};cfg.stages[1].p=structuredClone(cfg.stages[0].p);await save();drawAdmin()}
  if(b.dataset.prm){const[k,i]=b.dataset.prm.split(',');cfg.stages[k].p.splice(i,1);await save();drawAdmin()}
  if(b.dataset.padd){const P=cfg.stages[b.dataset.padd].p;const l=P[P.length-1];P.push({n:'حصة',s:l?l.e:'07:30',e:l?hm(toMin(l.e)+40):'08:10',k:'p'});await save();drawAdmin()}
@@ -720,7 +720,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121307062';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121307073';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
