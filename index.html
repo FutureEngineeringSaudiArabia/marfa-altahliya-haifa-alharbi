@@ -273,7 +273,7 @@ const ORD=['الأولى','الثانية','الثالثة','الرابعة','ا
 
 function gen(o){const out=[];let t=toMin(o.start);if(o.lineup&&toMin(o.lineup)<t)out.push({n:'الطابور الصباحي',s:o.lineup,e:o.start,k:'b'});for(let i=0;i<o.count;i++){out.push({n:'الحصة '+ORD[i],s:hm(t),e:hm(t+ +o.len),k:'p'});t+= +o.len;if(i+1==o.breakAfter){out.push({n:'الفسحة',s:hm(t),e:hm(t+ +o.breakLen),k:'b'});t+= +o.breakLen}}return out}
 function hm(m){return pad2(Math.floor(m/60)%24)+':'+pad2(m%60)}
-const G0={lineup:'07:15',start:'07:30',len:40,count:6,breakAfter:3,breakLen:20};
+const G0={lineup:'07:15',start:'07:30',len:40,count:7,breakAfter:3,breakLen:20};
 
 const SUBJ=['العلوم','الرياضيات','لغتي','اللغة الإنجليزية','الدراسات الاجتماعية'];
 const BANK=[
@@ -551,7 +551,7 @@ $('#show').addEventListener('click',e=>{const n=e.target.closest('[data-nav]');i
 
 /* ---------- header/ticker ---------- */
 async function drawLogos(){const L=cfg.logos||{};for(const[k,el]of[['s','#lgs'],['m','#lgm']]){const im=$(el);const d=(L[k]?await getImg(L[k]):null)||(L.hide?null:(k=='s'?LOGO_S:LOGO_M));im.hidden=!d;if(d)im.src=d;const md=L.mode||(L.gray?'gray':'white');im.classList.toggle('gray',md=='gray');im.classList.toggle('white',md=='white')}}
-function applyCfg(){(cfg.stages||[]).forEach(st=>{const g=st.gen||{};if(!g.lineup&&g.start=='07:30'&&+g.len==40&&+g.count==7&&+g.breakAfter==3&&+g.breakLen==30){st.gen={...G0};st.p=gen(G0)}});(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+function applyCfg(){(cfg.stages||[]).forEach(st=>{const g=st.gen||{};if((!g.lineup&&g.start=='07:30'&&+g.len==40&&+g.count==7&&+g.breakAfter==3&&+g.breakLen==30)||(g.lineup=='07:15'&&g.start=='07:30'&&+g.len==40&&+g.count==6&&+g.breakLen==20)){st.gen={...G0};st.p=gen(G0)}});(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
  const tk=$('#tk');const tks=[...cfg.ticker.filter(Boolean),...CREDITS].map(t=>`<span>${esc(t)}</span>`).join('');tk.innerHTML=tks+tks;tk.style.animationDuration=Math.max(20,cfg.ticker.join('').length*.28)+'s';
  $('#qbtn').style.visibility=quizOpen(new Date())?'visible':'hidden';drawLogos();renderAw();if(typeof manualWx=='function')manualWx();tick(true);buildDeck();renderSlide()}
 let lastBell='';
@@ -720,7 +720,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121307073';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121307104';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
