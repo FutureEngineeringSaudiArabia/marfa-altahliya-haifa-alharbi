@@ -713,7 +713,7 @@ function vbar(vd){const o=$('#vov');const bar=document.createElement('div');bar.
  bar.addEventListener('click',e=>{const k=e.target.closest('[data-v]');if(!k)return;e.stopPropagation();const c=k.dataset.v;
   if(c=='play'){vd.paused?vd.play().catch(()=>{}):vd.pause()}if(c=='back')vd.currentTime=Math.max(0,vd.currentTime-10);if(c=='fwd')vd.currentTime=Math.min(vd.duration||0,vd.currentTime+10);if(c=='re'){vd.currentTime=0;vd.play().catch(()=>{})}if(c=='mute')vd.muted=!vd.muted;up()})}
 function openVid(k){const v=VIDS[k];const u=(cfg.vids||{})[k]||v.def;const o=$('#vov');const emb=(cfg.vids||{})[k]&&!/\.mp4(\?|$)/i.test(u)?vidEmbed(u):null;
- o.innerHTML=`<button class="x" type="button" aria-label="إغلاق">✕</button><div class="vt">${esc(v.t)}</div>`+(emb?emb.replace('mute=1','mute=0'):`<video src="${esc(u)}" autoplay playsinline></video>`);o.hidden=false;
+ o.innerHTML=`<button class="x" type="button" aria-label="إغلاق">✕</button><div class="vt">${esc(v.t)}</div>`+(emb?emb.replace('mute=1','mute=0'):`<video src="${esc(u)}" autoplay playsinline ${k=='an'?'muted':''}></video>`);o.hidden=false;
  const vd=o.querySelector('video');if(vd){vbar(vd);vd.onerror=()=>{o.innerHTML=`<button class="x" type="button" aria-label="إغلاق">✕</button><div class="none">فيديو «${esc(v.t)}» لم يُضف بعد<br><small>أرسليه وسيُضاف هنا</small></div>`}}}
 $('#vov').addEventListener('click',e=>{if(e.target.closest('.x'))closeAn()});
 $('#exbtn').addEventListener('click',()=>openVid('ex'));
@@ -725,7 +725,7 @@ function openAnthem(){const o=$('#vov');anT.forEach(clearTimeout);anT=[];const s
  const vd=o.querySelector('video');const ps=o.querySelectorAll('.lyr p');vbar(vd);
  const sync=()=>{const d=isFinite(vd.duration)&&vd.duration>5?vd.duration:42;const step=(d-2.5)/ps.length;const i=Math.floor((vd.currentTime-1.2)/step);ps.forEach((p,j)=>{p.classList.toggle('on',j==i);p.classList.toggle('done',j<=i)})};
  vd.addEventListener('timeupdate',sync);vd.addEventListener('seeked',sync)}
-$('#anbtn').addEventListener('click',openAnthem);
+$('#anbtn').addEventListener('click',()=>openVid('an'));
 const AZK=[['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ','رواه مسلم'],
 ['اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ','رواه الترمذي'],
 ['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ','ثلاث مرات · رواه أبو داود والترمذي'],
@@ -891,7 +891,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131842';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
+const VER='202612131846';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
