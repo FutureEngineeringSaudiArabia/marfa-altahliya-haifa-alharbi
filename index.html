@@ -670,11 +670,11 @@ function alert2(t){const m=document.createElement('p');m.className='msg';m.textC
 function shrink(f,type='image/jpeg'){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,(type=='image/png'?400:900)/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL(type,.72))};im.src=URL.createObjectURL(f)})}
 
 /* ---------- boot ---------- */
-function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080);$('#app').style.transform=`translate(${(W-1920*k)/2}px,${(H-1080*k)/2}px) scale(${k})`}
+function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#app');A.style.width=(W/k)+'px';A.style.height=(H/k)+'px';A.style.transform=`scale(${k})`}
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='2026121300055';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
+const VER='2026121300116';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden)location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
