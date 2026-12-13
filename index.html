@@ -545,7 +545,7 @@ function announce(t){if(cfg.voice===false)return;tone(659,0,.5,.16);tone(880,.35
 const MOTIV=['من جدّ وجد، ومن زرع حصد.','النجاح رحلة تبدأ بخطوة، فلتكن خطوتك اليوم قوية.','اجتهدي اليوم لتفخري بنفسك غدًا.','همّتك العالية تصنع مستقبلك المشرق.','العلم نور، فاحرصي على أن يضيء طريقك.','كوني نشيطة ومبادرة، فالتميز يبدأ منك.','بالصبر والمثابرة تتحقق الأحلام.','ابدئي يومك بابتسامة وعزيمة لا تلين.','كل دقيقة في التعلم استثمار في مستقبلك.','طموحك لا حدود له، فاسعي إليه بجد.','الانضباط اليوم نجاح الغد.','أنتِ قادرة، فثقي بنفسك واجتهدي.'];
 const motiv=()=>MOTIV[Math.floor(Math.random()*MOTIV.length)];
 let lastAnn='';
-const AUDK=[['lineup','بداية الطابور الصباحي'],['lineup_end','نهاية الطابور الصباحي'],['p1','بداية الحصة الأولى'],['p2','بداية الحصة الثانية'],['p3','بداية الحصة الثالثة'],['break','بداية الفسحة'],['break_end','نهاية الفسحة'],['p4','بداية الحصة الرابعة'],['p5','بداية الحصة الخامسة'],['p6','بداية الحصة السادسة'],['p7','بداية الحصة السابعة'],['end','نهاية اليوم الدراسي'],['motiv1','عبارة تحفيزية ١'],['motiv2','عبارة تحفيزية ٢'],['motiv3','عبارة تحفيزية ٣'],['motiv4','عبارة تحفيزية ٤'],['motiv5','عبارة تحفيزية ٥']];
+const AUDK=[['lineup','بداية الطابور الصباحي'],['p1','بداية الحصة الأولى'],['p2','بداية الحصة الثانية'],['p3','بداية الحصة الثالثة'],['p4','بداية الحصة الرابعة'],['p5','بداية الحصة الخامسة'],['p6','بداية الحصة السادسة'],['p7','بداية الحصة السابعة'],['motiv1','عبارة تحفيزية ١'],['motiv2','عبارة تحفيزية ٢'],['motiv3','عبارة تحفيزية ٣'],['motiv4','عبارة تحفيزية ٤'],['motiv5','عبارة تحفيزية ٥']];
 const audEl=new Audio();
 async function audSrc(k){const id=(cfg.aud||{})[k];if(!id)return null;return await getImg(id)}
 function playUrl(u){return new Promise(r=>{try{audEl.src=u;audEl.volume=1;audEl.onended=r;audEl.onerror=r;const pr=audEl.play();if(pr)pr.catch(r)}catch(e){r()}})}
@@ -559,11 +559,11 @@ function annFor(st,x,i,P){const prev=P[i-1];const n=x.n;
  if(x.k=='b')return 'بداية الفسحة. بالهناء والعافية، ولا تنسَين شرب الماء.';
  let pre='';if(prev&&prev.n.includes('الطابور'))pre='انتهى الطابور الصباحي. ';else if(prev&&prev.k=='b')pre='انتهت الفسحة. ';
  return pre+'بداية '+n+'. '+(pre?motiv():'بالتوفيق للجميع.')}
-function annKeys(x,i,P){const prev=P[i-1];if(x.n.includes('الطابور'))return['lineup','motiv'];if(x.k=='b')return['break'];
- const pi=P.filter(p=>p.k!='b').indexOf(x);const pk='p'+(pi+1);if(prev&&prev.n.includes('الطابور'))return['lineup_end',pk];if(prev&&prev.k=='b')return['break_end',pk,'motiv'];return[pk]}
+function annKeys(x,i,P){const prev=P[i-1];if(x.n.includes('الطابور'))return['lineup','motiv'];if(x.k=='b')return[];
+ const pi=P.filter(p=>p.k!='b').indexOf(x);const pk='p'+(pi+1);return[pk]}
 function checkAnn(now){const st=cfg.stages[0];const S=stageState(st,now);const m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
- if(S&&S.cur){const x=S.cur;const key=now.toDateString()+x.n+x.a;if(key!=lastAnn&&m-x.a>=0&&m-x.a<.75){lastAnn=key;playSeq(annKeys(x,S.i,S.P),annFor(st,x,S.i,S.P))}return}
- if(!isSchoolDay(now))return;const P=(S&&S.P)||[];const last=P[P.length-1];if(last&&m-last.b>=0&&m-last.b<.75){const key=now.toDateString()+'end';if(key!=lastAnn){lastAnn=key;playSeq(['end'],'انتهى اليوم الدراسي. شكرًا لجهودكن، وفي أمان الله.')}}}
+ if(S&&S.cur){const x=S.cur;const key=now.toDateString()+x.n+x.a;if(key!=lastAnn&&m-x.a>=0&&m-x.a<.75){lastAnn=key;const ks=annKeys(x,S.i,S.P);if(ks.length)playSeq(ks,ks[0]=='lineup'?'بداية الطابور الصباحي. '+MOTIV[Math.floor(Math.random()*MOTIV.length)]:'بداية '+x.n)}return}
+ if(!isSchoolDay(now))return;const P=(S&&S.P)||[];const last=P[P.length-1];if(last&&m-last.b>=0&&m-last.b<.75){const key=now.toDateString()+'end';if(key!=lastAnn){lastAnn=key}}}
 
 /* ---------- quiz state ---------- */
 function quizOpen(now){const q=cfg.quiz;if(!q||!q.q)return false;if(q.open=='on')return true;if(q.open=='off')return false;const d=now.getDay();return d>=0&&d<=3}
@@ -782,7 +782,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612131613';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
+const VER='202612131616';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&(!vOK||hh<6||hh>=14))location.reload()}catch(e){}},10*60*1000);
 }
 </script>
 </body>
