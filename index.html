@@ -152,6 +152,7 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .dots i{width:34px;height:7px;border-radius:9px;background:#d4c9ff}
 .dots i.on{background:linear-gradient(90deg,var(--v),var(--b));width:60px}
 .nav{position:absolute;bottom:14px;display:flex;gap:8px;inset-inline-end:22px}
+.tslide~.nav{bottom:auto;top:26px}
 .nav button{width:56px;height:56px;border-radius:50%;border:0;background:var(--lav);font-size:28px;color:var(--v)}
 /* ticker */
 footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 16px;border-radius:26px}
@@ -661,7 +662,7 @@ async function renderSlide(){const s=deck[idx];const q=cfg.quiz;let chip,h,x,ext
  if(s.vid&&vidEmbed(s.vid)){$('#show').innerHTML=`<div class="vslide"><div class="ctext"><span class="chip">${esc(s.t=='camp'?(s.h||'حملة'):(TYPES[s.t]||''))}</span><h2>${esc(s.tt||'')}</h2>${s.x?`<p>${esc(s.x)}</p>`:''}</div><div class="vbox">${vidEmbed(s.vid)}</div></div>`+dotsNav();return}
  if(s.t=='camp'){let im=(s.img?await getImg(s.img):null)||(s.src?POSTERS[s.src]:null);if(s.files&&s.files.length){const L=[...(im?[im]:[]),...s.files];im=L[(s.fi=((s.fi??-1)+1))%L.length]}if(deck[idx]!==s)return;$('#show').innerHTML=`<div class="cslide"><div class="ctext"><span class="chip">${esc(s.h||'حملة')}</span><h2>${esc(s.tt||'')}</h2>${s.x?`<p>${esc(s.x)}</p>`:''}</div>${im?`<div class="poster"><img alt="" src="${esc(im)}"></div>`:''}</div>`+dotsNav();return}
  if(s.t=='prog'){const R=(cfg.board||{}).rows||[];const mx=Math.max(1,...R.map(r=>r.p));$('#show').innerHTML=`<div class="pslide"><div><span class="chip">🏆 المسابقة اليومية</span><h2>لوحة التقدّم حتى اليوم</h2><p>النقاط تتجمع حتى نهاية الفصل الدراسي الأول، والتكريم في نهايته. استمري يا بطلة!</p></div><div class="pbl">${R.slice(0,10).map((r,i)=>`<div class="pr"><b>${i+1}</b><span>${esc(r.n)}<small>${esc(r.c)}</small></span><i><em style="width:${Math.max(6,r.p/mx*100)}%"></em></i><u>${r.p} نقطة</u></div>`).join('')}</div></div>`+dotsNav();return}
- if(s.t=='table'){$('#show').innerHTML=tableSlide()+dotsNav().replace(/<div class="nav">[\s\S]*$/,'');return}
+ if(s.t=='table'){$('#show').innerHTML=tableSlide()+dotsNav();return}
  if(s.t=='quiz'){chip='سؤال الأسبوع · '+esc(q.s||q.c);h=`<span style="font-size:52px">${esc(q.q)}</span>`;x='';ic='q';extra=`<div class="qopts">${q.o.map((o,i)=>`<div>${'أبجد'[i]}) ${esc(o)}</div>`).join('')}</div><button class="go" type="button" data-quiz>المسي هنا للإجابة</button>`}
  else if(s.t=='win'){chip='تكريم سؤال الأسبوع';h='مبارك للفائزات!';x='شكرًا لكل من شاركت، ونلتقي يوم الأحد مع سؤال جديد.';ic='cup';extra=`<div class="winners">${q.winners.map(w=>`<div>${esc(w.name)}<small>${esc(w.cls)}</small></div>`).join('')}</div>`}
  else if(s.t=='tip'||s.t=='fact'){chip=esc(s.h);h=esc(s.tt);x=esc(s.x);ic=s.ic}
@@ -928,7 +929,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612132308';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
+const VER='202612132320';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
 }
 </script>
 </body>
