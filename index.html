@@ -216,6 +216,13 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-ite
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:30px 0}.stg button{border:0;border-radius:28px;min-height:220px;font-size:44px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--v),var(--b));box-shadow:0 0 30px #6a3df066}.stg button+button{background:linear-gradient(135deg,#127a43,#2f9fd0)}.stg small{display:block;font-size:22px;font-weight:400;margin-top:10px;opacity:.9}
 .qstep{display:flex;gap:8px;margin:8px 0}.qstep i{flex:1;height:10px;border-radius:99px;background:#e6e0ff}.qstep i.on{background:linear-gradient(90deg,var(--v),var(--b))}
 .fb.alt{background:#ffffff2a;color:#fff;box-shadow:0 0 0 2px #a9ecff}
+.tkl{display:flex;align-items:center;gap:0;height:62px;min-width:0;border-radius:99px;background:#1b135040;box-shadow:inset 0 2px 10px #0003,0 0 0 2px #ffffff30;overflow:hidden}
+.tkb{flex:none;height:100%;display:flex;align-items:center;padding:0 22px;background:linear-gradient(180deg,#ffffff38,#ffffff18);color:#fff;font:700 24px Almarai,sans-serif;border-inline-end:2px solid #ffffff40}
+.tkl .tk{flex:1;min-width:0;height:100%;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tkl .tk div{font-size:30px}
+#mnubtn.fb.alt{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;min-height:62px;font-size:24px;padding:6px 24px}
+footer .gear{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;width:62px;height:62px}
+footer #qbtn{min-height:62px;font-size:24px;padding:6px 26px}
 .gear{width:64px;height:64px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:30px}
 /* overlays (inside the scaled stage) */
 .ov{position:absolute;inset:0;background:#2a1f8a99;backdrop-filter:blur(6px);display:grid;place-items:center;padding:40px;z-index:10;color:var(--ink)}
@@ -285,7 +292,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   </main>
   <footer class="pnl">
     <button class="fb" id="qbtn" type="button">✦ شاركينا في المسابقة</button>
-    <div class="tk"><div id="tk"></div></div>
+    <div class="tkl"><span class="tkb">📣 نشرة المرفأ</span><div class="tk"><div id="tk"></div></div></div>
     <button class="fb alt" id="mnubtn" type="button"><span class="mi">▦</span> القائمة</button>
     <button class="gear" id="gear" type="button" aria-label="لوحة التحكم">⚙</button>
   </footer>
@@ -1058,7 +1065,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612141845';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612141848';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
