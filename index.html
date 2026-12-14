@@ -631,7 +631,7 @@ const AUDF=['lineup','p1','p2','p3','p4','p5','p6','p7'];
 async function audSrc(k){const id=(cfg.aud||{})[k];if(id){const d=await getImg(id);if(d)return d}return AUDF.includes(k)?'audio/'+k+'.mp3?v=1':null}
 function chime(n){return playUrl('audio/chime_'+n+'.mp3?v=1')}
 function playUrl(u){return new Promise(r=>{try{audEl.src=u;audEl.volume=1;audEl.onended=r;audEl.onerror=r;const pr=audEl.play();if(pr)pr.catch(r)}catch(e){r()}})}
-async function playSeq(keys,fallback){if(cfg.voice===false)return;const motK=AUDK.map(a=>a[0]).filter(k=>k.startsWith('motiv')&&(cfg.aud||{})[k]);
+async function playSeq(keys,fallback){if(cfg.voice===false)return;if(mornOn||!mornEl.paused){stopMorn();await new Promise(r=>setTimeout(r,3200))}const motK=AUDK.map(a=>a[0]).filter(k=>k.startsWith('motiv')&&(cfg.aud||{})[k]);
  const ks=keys.map(k=>k=='motiv'?(motK.length?motK[Math.floor(Math.random()*motK.length)]:null):k).filter(Boolean);
  const urls=[];for(const k of ks){const u=await audSrc(k);if(u)urls.push(u)}
  await chime(keys[0]=='lineup'?'lineup':'start');await new Promise(r=>setTimeout(r,250));
@@ -643,7 +643,17 @@ function annFor(st,x,i,P){const prev=P[i-1];const n=x.n;
  return pre+'بداية '+n+'. '+(pre?motiv():'بالتوفيق للجميع.')}
 function annKeys(x,i,P){const prev=P[i-1];if(x.n.includes('الطابور'))return['lineup','motiv'];if(x.k=='b')return[];
  const pi=P.filter(p=>p.k!='b').indexOf(x);const pk='p'+(pi+1);return[pk]}
+const MORN=[{k:'quran',t:'القرآن الكريم',u:'audio/quran.mp3?v=1',on:false},{k:'adhkar',t:'أذكار الصباح',u:'audio/adhkar.mp3?v=1',on:true}];
+const mornEl=new Audio();let mornOn=false,mornURL=null;
+function mornList(){return MORN.filter(m=>m.on||(cfg.morn||{})[m.k])}
+async function startMorn(){stopMorn(true);const tok=startMorn.tok=Symbol();mornOn=true;drawMornBtn();const live=()=>mornOn&&startMorn.tok===tok;for(const m of mornList()){if(!live())break;let src=m.u;try{const b=await vidBlob(m.u);if(b){if(mornURL)URL.revokeObjectURL(mornURL);mornURL=URL.createObjectURL(b);src=mornURL}}catch(e){continue}if(!live())break;
+ await new Promise(r=>{mornEl.src=src;mornEl.volume=1;mornEl.onended=r;mornEl.onerror=r;mornEl.onpause=()=>{if(!live())r()};const pr=mornEl.play();if(pr)pr.catch(r)})}if(startMorn.tok===tok){mornOn=false;drawMornBtn()}}
+function stopMorn(now){if(!mornOn&&mornEl.paused)return;mornOn=false;drawMornBtn();if(now){mornEl.pause();return}let v=mornEl.volume;const t=setInterval(()=>{v-=.05;if(v<=0){clearInterval(t);mornEl.pause();mornEl.volume=1}else mornEl.volume=v},150)}
+function drawMornBtn(){const b=$('#mornb');if(b)b.textContent=mornOn?'⏹ إيقاف الصوت':'▶ تشغيل الأذكار بالصوت'}
+document.addEventListener('click',e=>{if(e.target.closest('#mornb')){unlockVoice();mornOn?stopMorn(true):startMorn()}});
+function mornAt(){const [h,mi]=(cfg.mornAt||'06:50').split(':').map(Number);return h*60+mi}
 function checkAnn(now){const st=cfg.stages[0];const S=stageState(st,now);const m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+ if(cfg.mornOff!==true&&vOK&&cfg.voice!==false&&isSchoolDay(now)){const a=mornAt(),key=now.toDateString()+'morn';if(checkAnn.mk!=key&&m-a>=0&&m-a<.75){checkAnn.mk=key;startMorn()}}
  const E=+(cfg.lineupEarly??5);if(E>0&&S&&S.pre&&S.pre.n.includes('الطابور')){const d=S.pre.a-m;const key=now.toDateString()+'early';if(key!=lastAnn&&d<=E&&d>E-.75){lastAnn=key;playSeq(['lineup','motiv'],'بداية الطابور الصباحي. '+MOTIV[Math.floor(Math.random()*MOTIV.length)])}return}
  if(S&&S.cur){const x=S.cur;const key=now.toDateString()+x.n+x.a;if(key!=lastAnn&&m-x.a>=0&&m-x.a<.75){lastAnn=key;const ks=annKeys(x,S.i,S.P);if(ks[0]=='lineup'&&+(cfg.lineupEarly??5)>0)return;if(ks.length)playSeq(ks,ks[0]=='lineup'?'بداية الطابور الصباحي. '+MOTIV[Math.floor(Math.random()*MOTIV.length)]:'بداية '+x.n)}return}
  if(!isSchoolDay(now))return;const P=(S&&S.P)||[];const last=P[P.length-1];if(last&&m-last.b>=0&&m-last.b<.75){const key=now.toDateString()+'end';if(key!=lastAnn){lastAnn=key}}}
@@ -751,8 +761,8 @@ const VCACHE='marfa-vid-1';let vURL=null;
 async function vidBlob(u,onp){if(!('caches' in self))return null;const abs=new URL(u,location.href).href;const c=await caches.open(VCACHE);const hit=await c.match(abs);if(hit)return await hit.blob();
  const r=await fetch(abs,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();const parts=[];let got=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(onp&&tot)onp(Math.min(99,Math.round(got*100/tot)))}
- const b=new Blob(parts,{type:'video/mp4'});try{await c.put(abs,new Response(b,{headers:{'Content-Type':'video/mp4'}}))}catch(e){}return b}
-async function preVids(){if(!('caches' in self))return;try{const c=await caches.open(VCACHE);const want=Object.keys(VIDS).map(k=>new URL((cfg.vids||{})[k]||VIDS[k].def,location.href).href).filter(u=>/\.mp4(\?|$)/i.test(u));
+ const ty=/\.mp3(\?|$)/i.test(abs)?'audio/mpeg':'video/mp4';const b=new Blob(parts,{type:ty});try{await c.put(abs,new Response(b,{headers:{'Content-Type':ty}}))}catch(e){}return b}
+async function preVids(){if(!('caches' in self))return;try{const c=await caches.open(VCACHE);const want=Object.keys(VIDS).map(k=>new URL((cfg.vids||{})[k]||VIDS[k].def,location.href).href).filter(u=>/\.mp4(\?|$)/i.test(u)).concat(MORN.map(m=>new URL(m.u,location.href).href));
  for(const k of await c.keys())if(!want.includes(k.url))await c.delete(k);for(const u of want){if(!$('#vov').hidden)return;await vidBlob(u).catch(()=>{})}}catch(e){}}
 setTimeout(preVids,20000);setInterval(preVids,30*60*1000);
 async function openVid(k){const v=VIDS[k];const u=(cfg.vids||{})[k]||v.def;const o=$('#vov');const emb=(cfg.vids||{})[k]&&!/\.mp4(\?|$)/i.test(u)?vidEmbed(u):null;
@@ -796,7 +806,7 @@ const AZK=[['أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِ
 ['رَبِّ اشْرَحْ لِي صَدْرِي، وَيَسِّرْ لِي أَمْرِي، وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي، يَفْقَهُوا قَوْلِي','سورة طه'],
 ['اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا','رواه ابن حبان'],
 ['رَبِّ زِدْنِي عِلْمًا','سورة طه']];
-$('#azbtn').addEventListener('click',()=>{$('#azbox').innerHTML=`<button class="x" type="button" data-close="azv" aria-label="إغلاق">✕</button><h2>🤲 أذكار الصباح ودعاء طلب العلم</h2><div class="azg">${AZK.map(a=>`<div>${a[0]}<small>${a[1]}</small></div>`).join('')}</div>`;$('#azv').hidden=false;clearTimeout(idleT);idleT=setTimeout(()=>{$('#azv').hidden=true},120000)});
+$('#azbtn').addEventListener('click',()=>{$('#azbox').innerHTML=`<button class="x" type="button" data-close="azv" aria-label="إغلاق">✕</button><h2>🤲 أذكار الصباح ودعاء طلب العلم</h2><p style="text-align:center;margin:0 0 18px"><button class="fb" type="button" id="mornb">▶ تشغيل الأذكار بالصوت</button></p><div class="azg">${AZK.map(a=>`<div>${a[0]}<small>${a[1]}</small></div>`).join('')}</div>`;$('#azv').hidden=false;drawMornBtn();clearTimeout(idleT);idleT=setTimeout(()=>{$('#azv').hidden=true},120000)});
 $('#ttbtn').addEventListener('click',()=>{drawTT();$('#ttv').hidden=false;clearTimeout(idleT);idleT=setTimeout(()=>{$('#ttv').hidden=true},90000)});
 $('#ttbox').addEventListener('click',e=>{const b=e.target.closest('[data-ttc]');if(b){ttc=b.dataset.ttc;drawTT()}});
 
@@ -819,7 +829,7 @@ async function drawAdmin(){drawTabs();const P=$('#pane');const q=cfg.quiz;
   const BR=calcBoard(all);
   P.innerHTML=`<div class="row"><label>اليوم<input type="date" id="ansd" value="${dd}"></label><label>&nbsp;<span class="note">${D.getDay()>4?'عطلة نهاية الأسبوع: لا أسئلة.':''}</span></label></div>${sec('m')}${sec('s')}
   <h3>لوحة التقدّم (تراكمية من ${esc(q2().start)} إلى ${esc(q2().end)})</h3><p class="note">تظهر على الشاشة كل خميس تلقائيًا، وتتحدث كلما فتحتِ لوحة التحكم.</p><div class="scroll"><table><thead><tr><th>#</th><th>الاسم</th><th>الصف</th><th>النقاط</th><th>الأسئلة المجابة</th></tr></thead><tbody>${BR.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${esc(r.c)}</td><td><b>${r.p}</b></td><td>${r.t}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد مشاركات بعد</td></tr>'}</tbody></table></div>`}
- if(tab=='aud'){const A=cfg.aud||{};P.innerHTML=`<p class="note">ارفعي ملف الصوت المسجّل لكل إعلان (mp3 أو m4a، أقل من ٤ ميجا). إذا ما رفعتِ ملفًا لإعلان، تقرؤه الشاشة بصوت آلي. العبارات التحفيزية تُختار عشوائيًا بعد بداية الطابور وبعد الفسحة.</p><div class="scroll"><table><thead><tr><th>الإعلان</th><th>الملف</th><th></th></tr></thead><tbody><tr><td><b>🔔 نغمة الطابور</b></td><td>جاهزة</td><td><button class="sec" type="button" data-chime="lineup">▶ تشغيل</button></td></tr><tr><td><b>🔔 نغمة بداية الحصة</b></td><td>جاهزة</td><td><button class="sec" type="button" data-chime="start">▶ تشغيل</button></td></tr><tr><td><b>🔔 نغمة قبل نهاية الحصة بدقيقة</b></td><td>جاهزة</td><td><button class="sec" type="button" data-chime="end">▶ تشغيل</button></td></tr>${AUDK.map(([k,l])=>`<tr><td><b>${l}</b></td><td>${A[k]?'✓ مرفوع':AUDF.includes(k)?'✓ تسجيلك':'<span class="note">لا يوجد</span>'}</td><td style="white-space:nowrap"><label class="sec" style="display:inline-block;padding:8px 14px;border-radius:12px;background:var(--lav);cursor:pointer">رفع<input type="file" accept="audio/*" data-aud="${k}" hidden></label> ${A[k]||AUDF.includes(k)?`<button class="sec" type="button" data-aplay="${k}">▶ تشغيل</button> <button class="pri" type="button" data-aseq="${k}">▶ مع النغمة</button>`:''} ${A[k]?`<button class="sec dang" type="button" data-adel="${k}">حذف</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+ if(tab=='aud'){const A=cfg.aud||{};P.innerHTML=`<p class="note">ارفعي ملف الصوت المسجّل لكل إعلان (mp3 أو m4a، أقل من ٤ ميجا). إذا ما رفعتِ ملفًا لإعلان، تقرؤه الشاشة بصوت آلي. العبارات التحفيزية تُختار عشوائيًا بعد بداية الطابور وبعد الفسحة.</p><div class="row" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 16px;padding:14px;border-radius:16px;background:var(--lav)"><b>🤲 القرآن والأذكار قبل الطابور:</b> <label><input type="checkbox" id="mron" ${cfg.mornOff!==true?'checked':''}> تشغيل تلقائي الساعة</label> <input type="time" id="mrat" value="${cfg.mornAt||'06:50'}"> <button class="pri" type="button" data-act="msave">حفظ</button> <button class="sec" type="button" data-act="mplay">▶ تجربة</button> <button class="sec" type="button" data-act="mstop">⏹ إيقاف</button><span class="note">يتوقف تلقائيًا بهدوء قبل نغمة الطابور. يحتاج الضغط على 🔇 مرة كل صباح.</span></div><div class="scroll"><table><thead><tr><th>الإعلان</th><th>الملف</th><th></th></tr></thead><tbody><tr><td><b>🔔 نغمة الطابور</b></td><td>جاهزة</td><td><button class="sec" type="button" data-chime="lineup">▶ تشغيل</button></td></tr><tr><td><b>🔔 نغمة بداية الحصة</b></td><td>جاهزة</td><td><button class="sec" type="button" data-chime="start">▶ تشغيل</button></td></tr><tr><td><b>🔔 نغمة قبل نهاية الحصة بدقيقة</b></td><td>جاهزة</td><td><button class="sec" type="button" data-chime="end">▶ تشغيل</button></td></tr>${AUDK.map(([k,l])=>`<tr><td><b>${l}</b></td><td>${A[k]?'✓ مرفوع':AUDF.includes(k)?'✓ تسجيلك':'<span class="note">لا يوجد</span>'}</td><td style="white-space:nowrap"><label class="sec" style="display:inline-block;padding:8px 14px;border-radius:12px;background:var(--lav);cursor:pointer">رفع<input type="file" accept="audio/*" data-aud="${k}" hidden></label> ${A[k]||AUDF.includes(k)?`<button class="sec" type="button" data-aplay="${k}">▶ تشغيل</button> <button class="pri" type="button" data-aseq="${k}">▶ مع النغمة</button>`:''} ${A[k]?`<button class="sec dang" type="button" data-adel="${k}">حذف</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
  if(tab=='stats'){P.innerHTML='<p class="note">جارٍ حساب المؤشرات…</p>';await drawStats(P)}
  if(tab=='quiz'){const o=q2();const QB=qbank();bk.stg=bk.stg||'m';const subs=QST[bk.stg].g.flat();if(!subs.includes(bk.s))bk.s=subs[0];const L=(QB[bk.stg]||{})[bk.s]||[];
   if(bk.e!=null){const d=bk.e>=0?L[bk.e]:['',['','','',''],0];P.innerHTML=`<h3>${bk.e>=0?'تعديل سؤال':'سؤال جديد'} · ${esc(QST[bk.stg].n)} · ${esc(bk.s)}</h3><label>نص السؤال<textarea id="eq" dir="auto">${esc(d[0])}</textarea></label>
@@ -899,6 +909,9 @@ pane.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.bdel){if(b.dataset.sure){cfg.qb=structuredClone(qbank());cfg.qb[bk.stg][bk.s].splice(+b.dataset.bdel,1);await save();drawAdmin()}else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}return}
  if(A=='bsave'){const q=$('#eq').value.trim();const o=[0,1,2,3].map(i=>$('#eo'+i).value.trim());const r=document.querySelector('[name=ea]:checked');if(!q||o.some(x=>!x)||!r){alert2('أكملي السؤال والخيارات الأربعة واختاري الصحيحة');return}cfg.qb=structuredClone(qbank());const L=cfg.qb[bk.stg][bk.s]=cfg.qb[bk.stg][bk.s]||[];const it=[q,o,+r.value];if(bk.e>=0)L[bk.e]=it;else L.push(it);bk.e=null;await save();drawAdmin();return}
  if(A=='tbell'){audio();bell()}
+ if(A=='msave'){cfg.mornOff=!$('#mron').checked;cfg.mornAt=$('#mrat').value||'06:50';await save();msgFlash(b,'تم الحفظ ✓')}
+ if(A=='mplay'){unlockVoice();startMorn()}
+ if(A=='mstop'){stopMorn(true)}
  if(b.dataset.chime){unlockVoice();chime(b.dataset.chime)}
  if(b.dataset.aseq){unlockVoice();const v=cfg.voice;cfg.voice=true;playSeq([b.dataset.aseq],'');cfg.voice=v}
  if(b.dataset.aplay){unlockVoice();const u=await audSrc(b.dataset.aplay);if(u)playUrl(u)}
@@ -954,7 +967,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612141135';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
+const VER='202612141151';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
 }
 </script>
 </body>
