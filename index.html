@@ -71,8 +71,8 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .qcard p{margin:6px 0 14px;font-size:21px;color:#f1efff;line-height:1.4}
 
 /* period strip */
-.pb{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px;align-items:center;padding:10px 26px 6px}
-.sea{width:100%;height:204px;display:block}
+.pb{display:grid;grid-template-columns:380px 104px minmax(0,1fr);gap:18px;align-items:center;padding:10px 26px 6px 66px}
+.sea{width:100%;height:204px;display:block;overflow:visible}
 .pb{background:linear-gradient(120deg,#ffffffee,#eef3ffee 60%,#f3ecffee);color:var(--ink)}
 #pinfo span{font-size:28px;color:#4a4390}#pinfo em{font-style:normal;font-weight:800;color:#d18a00;font-size:100px;line-height:.9;display:inline-block;margin-inline:8px;vertical-align:-16px}#pinfo b{font-size:40px;color:var(--ink)}
 .spark{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
@@ -220,6 +220,12 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
 .tkb{flex:none;height:100%;display:flex;align-items:center;padding:0 22px;background:linear-gradient(180deg,#ffffff38,#ffffff18);color:#fff;font:700 24px Almarai,sans-serif;border-inline-end:2px solid #ffffff40}
 .tkl .tk{flex:1;min-width:0;height:100%;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 #mnubtn.fb.alt{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;min-height:62px;font-size:24px;padding:6px 24px}
+.pb{position:relative}
+.pbtns{display:flex;flex-direction:column;align-items:center;gap:10px;padding-inline:6px;border-inline-start:2px dashed #c9bfff;border-inline-end:2px dashed #c9bfff;align-self:stretch;justify-content:center}
+.pbb{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;color:#4b2fd6;font:700 17px Almarai,sans-serif}
+.pbb i{font-style:normal;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:linear-gradient(160deg,#9b74ff,#5b3df0);color:#fff;font-size:30px;box-shadow:0 0 0 3px var(--gold2),0 6px 18px #5b3df066,inset 0 2px 6px #ffffff55}
+.pbb span{font-size:16px;line-height:1.2}.pbb.pbg i{width:52px;height:52px;font-size:24px;background:linear-gradient(160deg,#b9a5ff,#7a5cf5)}
+.pbb:active i{transform:scale(.94)}
 .hbtns{display:flex;flex-direction:row-reverse;gap:10px;align-items:center;margin-right:auto}.hbtns #mnubtn.fb.alt{min-height:58px!important;font-size:24px!important;padding:4px 24px!important}.hbtns .gear{width:56px!important;height:56px!important;font-size:26px}
 header .gear{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;width:62px;height:62px}
 footer #qbtn{min-height:62px;font-size:24px;padding:6px 26px}
@@ -282,9 +288,9 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <header class="pnl">
     <div class="mid"><img class="lg" id="lgm" alt="" hidden><img class="lg" id="lgs" alt="" hidden><div class="schools" id="schools">المتوسطة الأولى بالتحلية<i>✦</i>ثانوية التحلية مسارات</div></div>
     <div class="brand"><b id="title">مرفأ التحلية</b><span id="sub">الشاشة التفاعلية</span></div>
-    <div class="clock"><div class="hbtns"><button class="fb alt" id="mnubtn" type="button"><span class="mi">▦</span> القائمة</button><button class="gear" id="gear" type="button" aria-label="لوحة التحكم">⚙</button></div><div class="wx" id="wx" hidden></div><div><div class="t" id="time">--:--</div><div class="d" id="date"></div></div></div>
+    <div class="clock"><div class="wx" id="wx" hidden></div><div><div class="t" id="time">--:--</div><div class="d" id="date"></div></div></div>
   </header>
-  <div class="pb pnl"><div class="info" id="pinfo"></div><div id="segs"></div></div>
+  <div class="pb pnl"><div class="info" id="pinfo"></div><div class="pbtns"><button class="pbb" id="mnubtn" type="button"><i>▦</i><span>القائمة</span></button><button class="pbb pbg" id="gear" type="button" aria-label="لوحة التحكم"><i>⚙</i><span>الإعدادات</span></button></div><div id="segs"></div></div>
   <main>
     <aside class="aw pnl" id="aw"></aside>
     <div class="showw"><section class="show" id="show" aria-live="polite"></section><div class="ctl" id="ctl">أخبار المرفأ</div></div>
@@ -1063,7 +1069,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612141858';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612141902';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
