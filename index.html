@@ -155,7 +155,7 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .tslide~.nav{bottom:auto;top:26px}
 .nav button{width:56px;height:56px;border-radius:50%;border:0;background:var(--lav);font-size:28px;color:var(--v)}
 /* ticker */
-footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 16px;border-radius:26px}
+footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:0 16px;border-radius:26px}
 .tk{overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .tk div{display:inline-block;animation:tick linear infinite;font-size:34px;font-weight:600}
 .tk span{margin-inline:34px}
@@ -165,7 +165,7 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:ce
 #mnubtn{font-size:26px;padding:8px 30px;min-height:62px}#mnubtn .mi{font-size:30px;vertical-align:-3px}
 .mbox{width:1240px!important;height:auto!important;padding:40px 48px 48px!important;background:linear-gradient(160deg,#fff,#f1ecff)!important}
 .mh{margin:0 0 26px;font-size:46px;color:var(--v);text-align:center}
-.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}.mgrid .mt{grid-column:span 2}.mgrid .mt:nth-child(4){grid-column:2/span 2}
 .mt{border:0;border-radius:28px;min-height:190px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:700 32px Almarai,sans-serif;color:#fff;background:linear-gradient(160deg,#8b5cff,#5b3df0);box-shadow:0 8px 24px #5b3df055,0 0 0 3px #c4f2ff inset;cursor:pointer}
 .mt:active{transform:scale(.97)}.mt.gold{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2600}
 .mt .e{font-size:64px;line-height:1}.mt svg{width:64px;height:64px}
@@ -270,12 +270,13 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
     <aside class="day pnl" id="day"></aside>
   </main>
   <footer class="pnl">
-    <button class="fb" id="mnubtn" type="button"><span class="mi">▦</span> القائمة</button>
+    <button class="fb" id="qbtn" type="button">✦ شاركينا في المسابقة</button>
     <div class="tk"><div id="tk"></div></div>
+    <button class="fb alt" id="mnubtn" type="button"><span class="mi">▦</span> القائمة</button>
     <button class="gear" id="gear" type="button" aria-label="لوحة التحكم">⚙</button>
   </footer>
 
-<div class="ov" id="mnu" hidden><div class="box mbox"><button class="x" type="button" data-close="mnu" aria-label="إغلاق">✕</button><h2 class="mh">القائمة</h2><div class="mgrid"><button class="mt gold" id="qbtn" type="button"><span class="e">✦</span>شاركينا في المسابقة</button><button class="mt" id="bdbtn" type="button"><span class="e">🏆</span>لوحة التقدّم</button>
+<div class="ov" id="mnu" hidden><div class="box mbox"><button class="x" type="button" data-close="mnu" aria-label="إغلاق">✕</button><h2 class="mh">القائمة</h2><div class="mgrid"><button class="mt" id="bdbtn" type="button"><span class="e">🏆</span>لوحة التقدّم</button>
     <button class="mt" id="ttbtn" type="button"><svg viewBox="0 0 24 24" width="28" height="28"  aria-hidden="true" class="ic"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17h3" stroke="currentColor" stroke-width="2"/></svg>الجدول الدراسي</button><button class="mt" id="exbtn" type="button"><span class="e">🤸</span>تمارين الصباح</button><button class="mt" id="anbtn" type="button"><span class="e">🇸🇦</span>النشيد الوطني</button><button class="mt" id="azbtn" type="button"><span class="e">🤲</span>أذكار ودعاء</button></div></div></div>
 <div class="ov" id="quiz" hidden><div class="box" id="qbox"></div></div>
 <div class="ov" id="pin" hidden><div class="box" style="width:520px">
@@ -746,8 +747,21 @@ function vbar(vd){const o=$('#vov');const bar=document.createElement('div');bar.
  rg.addEventListener('input',()=>{rg.dragging=1;if(vd.duration)vd.currentTime=rg.value/1000*vd.duration});rg.addEventListener('change',()=>{rg.dragging=0});
  bar.addEventListener('click',e=>{const k=e.target.closest('[data-v]');if(!k)return;e.stopPropagation();const c=k.dataset.v;
   if(c=='play'){vd.paused?vd.play().catch(()=>{}):vd.pause()}if(c=='back')vd.currentTime=Math.max(0,vd.currentTime-10);if(c=='fwd')vd.currentTime=Math.min(vd.duration||0,vd.currentTime+10);if(c=='re'){vd.currentTime=0;vd.play().catch(()=>{})}if(c=='mute')vd.muted=!vd.muted;up()})}
-function openVid(k){const v=VIDS[k];const u=(cfg.vids||{})[k]||v.def;const o=$('#vov');const emb=(cfg.vids||{})[k]&&!/\.mp4(\?|$)/i.test(u)?vidEmbed(u):null;
- o.innerHTML=`<button class="x" type="button" aria-label="إغلاق">✕</button>${k=='an'?'':`<div class="vt">${esc(v.t)}</div>`}`+(emb?emb.replace('mute=1','mute=0'):`<video src="${esc(u)}" autoplay playsinline ${k=='an'?'muted class="full"':''}></video>`);o.hidden=false;
+const VCACHE='marfa-vid-1';let vURL=null;
+async function vidBlob(u,onp){if(!('caches' in self))return null;const abs=new URL(u,location.href).href;const c=await caches.open(VCACHE);const hit=await c.match(abs);if(hit)return await hit.blob();
+ const r=await fetch(abs,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();const parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(onp&&tot)onp(Math.min(99,Math.round(got*100/tot)))}
+ const b=new Blob(parts,{type:'video/mp4'});try{await c.put(abs,new Response(b,{headers:{'Content-Type':'video/mp4'}}))}catch(e){}return b}
+async function preVids(){if(!('caches' in self))return;try{const c=await caches.open(VCACHE);const want=Object.keys(VIDS).map(k=>new URL((cfg.vids||{})[k]||VIDS[k].def,location.href).href).filter(u=>/\.mp4(\?|$)/i.test(u));
+ for(const k of await c.keys())if(!want.includes(k.url))await c.delete(k);for(const u of want){if(!$('#vov').hidden)return;await vidBlob(u).catch(()=>{})}}catch(e){}}
+setTimeout(preVids,20000);setInterval(preVids,30*60*1000);
+async function openVid(k){const v=VIDS[k];const u=(cfg.vids||{})[k]||v.def;const o=$('#vov');const emb=(cfg.vids||{})[k]&&!/\.mp4(\?|$)/i.test(u)?vidEmbed(u):null;
+ const head=`<button class="x" type="button" aria-label="إغلاق">✕</button>${k=='an'?'':`<div class="vt">${esc(v.t)}</div>`}`;
+ if(emb){o.innerHTML=head+emb.replace('mute=1','mute=0');o.hidden=false;return}
+ const tok=Symbol();openVid.tok=tok;let src=u;
+ if('caches' in self){o.innerHTML=head+'<div class="none" id="vload">جارٍ تجهيز الفيديو…<br><small>مرة واحدة فقط، بعدها يشتغل مباشرة</small></div>';o.hidden=false;
+  try{const b=await vidBlob(u,p=>{const e=$('#vload');if(e)e.firstChild.textContent='جارٍ تجهيز الفيديو… '+p+'%'});if(openVid.tok!==tok||o.hidden)return;if(b){if(vURL)URL.revokeObjectURL(vURL);vURL=URL.createObjectURL(b);src=vURL}}catch(e){if(openVid.tok!==tok||o.hidden)return}}
+ o.innerHTML=head+`<video src="${esc(src)}" autoplay playsinline preload="auto" ${k=='an'?'muted class="full"':''}></video>`;o.hidden=false;
  const vd=o.querySelector('video');if(vd){vbar(vd);if(k=='an')o.querySelector('.vbar').classList.add('top');vd.onerror=()=>{o.innerHTML=`<button class="x" type="button" aria-label="إغلاق">✕</button><div class="none">فيديو «${esc(v.t)}» لم يُضف بعد<br><small>أرسليه وسيُضاف هنا</small></div>`}}}
 $('#bdbtn').addEventListener('click',()=>{if(adminPin)return openBoard();pinFor='board';$('#pint').textContent='🏆 لوحة التقدّم';pinv='';$('#pinv').textContent='';$('#pinm').textContent='';$('#pin').hidden=false});
 let bdAll=[],bdTab='all',bdT=null;
@@ -940,7 +954,7 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612132323';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
+const VER='202612141135';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
 }
 </script>
 </body>
