@@ -165,7 +165,7 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-ite
 #mnubtn{font-size:26px;padding:8px 30px;min-height:62px}#mnubtn .mi{font-size:30px;vertical-align:-3px}
 .mbox{width:1240px!important;height:auto!important;padding:40px 48px 48px!important;background:linear-gradient(160deg,#fff,#f1ecff)!important}
 .mh{margin:0 0 26px;font-size:46px;color:var(--v);text-align:center}
-.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}.mgrid .mt{grid-column:span 2}.mgrid .mt:nth-child(4){grid-column:2/span 2}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}.mgrid .mt{grid-column:span 2}
 .mt{border:0;border-radius:28px;min-height:190px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:700 32px Almarai,sans-serif;color:#fff;background:linear-gradient(160deg,#8b5cff,#5b3df0);box-shadow:0 8px 24px #5b3df055,0 0 0 3px #c4f2ff inset;cursor:pointer}
 .mt:active{transform:scale(.97)}.mt.gold{background:linear-gradient(160deg,var(--gold2),var(--gold));color:#3a2600}
 .mt .e{font-size:64px;line-height:1}.mt svg{width:64px;height:64px}
@@ -277,7 +277,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   </footer>
 
 <div class="ov" id="mnu" hidden><div class="box mbox"><button class="x" type="button" data-close="mnu" aria-label="إغلاق">✕</button><h2 class="mh">القائمة</h2><div class="mgrid"><button class="mt" id="bdbtn" type="button"><span class="e">🏆</span>لوحة التقدّم</button>
-    <button class="mt" id="ttbtn" type="button"><svg viewBox="0 0 24 24" width="28" height="28"  aria-hidden="true" class="ic"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17h3" stroke="currentColor" stroke-width="2"/></svg>الجدول الدراسي</button><button class="mt" id="exbtn" type="button"><span class="e">🤸</span>تمارين الصباح</button><button class="mt" id="anbtn" type="button"><span class="e">🇸🇦</span>النشيد الوطني</button><button class="mt" id="azbtn" type="button"><span class="e">🤲</span>أذكار ودعاء</button></div></div></div>
+    <button class="mt" id="ttbtn" type="button"><svg viewBox="0 0 24 24" width="28" height="28"  aria-hidden="true" class="ic"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17h3" stroke="currentColor" stroke-width="2"/></svg>الجدول الدراسي</button><button class="mt" id="exbtn" type="button"><span class="e">🤸</span>تمارين الصباح</button><button class="mt" id="anbtn" type="button"><span class="e">🇸🇦</span>النشيد الوطني</button><button class="mt" id="azbtn" type="button"><span class="e">🤲</span>أذكار ودعاء</button><button class="mt" id="refbtn" type="button" style="background:linear-gradient(160deg,#3cc6a8,#1f8f86)"><span class="e">⟳</span>تحديث الشاشة</button></div></div></div>
 <div class="ov" id="quiz" hidden><div class="box" id="qbox"></div></div>
 <div class="ov" id="pin" hidden><div class="box" style="width:520px">
   <button class="x" type="button" data-close="pin" aria-label="إغلاق">✕</button>
@@ -285,7 +285,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <div class="pinv" id="pinv"></div><div class="msg" id="pinm"></div>
   <div class="pin" id="pad"></div>
 </div></div>
-<div id="wctl" dir="ltr"><button type="button" data-w="close" title="إغلاق" aria-label="إغلاق">✕</button><button type="button" data-w="max" title="ملء الشاشة" aria-label="تكبير">▢</button><button type="button" data-w="min" title="تصغير" aria-label="تصغير">—</button><button type="button" id="vbtn" class="off" title="تفعيل الصوت" aria-label="تفعيل الصوت">🔇</button></div><div id="wmsg" hidden></div>
+<div id="wctl" dir="ltr"><button type="button" data-w="close" title="إغلاق" aria-label="إغلاق">✕</button><button type="button" data-w="max" title="ملء الشاشة" aria-label="تكبير">▢</button><button type="button" data-w="min" title="تصغير" aria-label="تصغير">—</button><button type="button" data-w="ref" title="تحديث الشاشة" aria-label="تحديث">⟳</button><button type="button" id="vbtn" class="off" title="تفعيل الصوت" aria-label="تفعيل الصوت">🔇</button></div><div id="wmsg" hidden></div>
 <div class="ov adm" id="adm" hidden><div class="box">
   <button class="x" type="button" data-close="adm" aria-label="إغلاق">✕</button>
   <h2>لوحة التحكم</h2>
@@ -745,6 +745,7 @@ function ttGrid(k,ed){const now=new Date();const di=now.getDay();const st=stageS
  return `<div class="scroll"><table class="tt"><thead><tr><th>اليوم</th>${[0,1,2,3,4,5,6].map(i=>`<th>${ORD[i]}</th>`).join('')}</tr></thead><tbody>${DAYS.map((d,dd)=>`<tr><th>${d}</th>${[0,1,2,3,4,5,6].map(i=>{const v=(T[d]||[])[i]||'';if(ed)return `<td><input data-tt="${k}|${d}|${i}" value="${esc(v)}"></td>`;const[sub,tch]=v.split(' – ');return `<td class="${dd==di?(i==pn?'now':'today'):''}">${esc(sub||'')}${tch?`<small>${esc(tch)}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function drawTT(){if(!ttc)ttc=CK[0];$('#ttbox').innerHTML=`<button class="x" type="button" data-close="ttv" aria-label="إغلاق">✕</button><h2>جدول الحصص الأسبوعي</h2><div class="tabs">${CK.map(k=>`<button type="button" data-ttc="${k}" class="${ttc==k?'on':''}">${esc(cname(k))}</button>`).join('')}</div>${ttGrid(ttc,false)}`}
 $('#qbtn').addEventListener('click',openQuiz);
+$('#refbtn').addEventListener('click',()=>hardReload());
 $('#mnubtn').addEventListener('click',()=>{$('#mnu').hidden=false;clearTimeout(idleT);idleT=setTimeout(()=>{$('#mnu').hidden=true},60000)});
 $('#mnu').addEventListener('click',e=>{if(e.target.closest('.mt'))$('#mnu').hidden=true;else if(e.target===$('#mnu'))$('#mnu').hidden=true});
 const VIDS={ex:{t:'تمارين الصباح',def:'video/exercise.mp4'},an:{t:'النشيد الوطني',def:'video/anthem-v5.mp4?v=5'}};
@@ -958,7 +959,10 @@ function shrink(f,type='image/jpeg'){return new Promise(r=>{const im=new Image()
 function wmsg(t){const m=$('#wmsg');m.textContent=t;m.hidden=false;clearTimeout(wmsg.t);wmsg.t=setTimeout(()=>m.hidden=true,6000)}
 async function exitFs(){try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}}
 $('#vbtn').addEventListener('click',e=>{e.stopPropagation();unlockVoice();chime('start')});
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!vOK){unlockVoice();const t=$('#vtip');if(t)t.remove()}},{capture:true,passive:true}));
+try{if(sessionStorage.getItem('marfaVoice')=='1'&&!vOK){const t=document.createElement('div');t.id='vtip';t.textContent='👆 المسي الشاشة مرة لتشغيل الصوت';t.style.cssText='position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:60;background:#f0b323;color:#3a2600;font:700 30px Almarai,sans-serif;padding:14px 34px;border-radius:99px;box-shadow:0 0 30px #f0b323aa;pointer-events:none';document.body.appendChild(t)}}catch(e){}
 $('#wctl').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
+ if(w=='ref'){hardReload();return}
  if(w=='max'){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){wmsg('المتصفح لم يسمح بملء الشاشة، اضغطي F11')}}
  if(w=='min'){await exitFs();wmsg('خرجتِ من ملء الشاشة. لتصغير النافذة بالكامل استخدمي زر التصغير في المتصفح أو زر الرئيسية في الشاشة.')}
  if(w=='close'){await exitFs();window.close();setTimeout(()=>wmsg('المتصفح لا يسمح للموقع بإغلاق نفسه. أغلقيها من ✕ المتصفح أو زر الرجوع في الشاشة.'),400)}});
@@ -967,7 +971,8 @@ function fit(){const W=innerWidth,H=innerHeight,k=Math.min(W/1920,H/1080),A=$('#
 fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
-const VER='202612141151';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))location.reload()}catch(e){}},2*60*1000);
+function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
+const VER='202612141807';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
