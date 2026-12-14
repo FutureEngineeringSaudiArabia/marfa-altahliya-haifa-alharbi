@@ -155,7 +155,7 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .tslide~.nav{bottom:auto;top:26px}
 .nav button{width:56px;height:56px;border-radius:50%;border:0;background:var(--lav);font-size:28px;color:var(--v)}
 /* ticker */
-footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:0 16px;border-radius:26px}
+footer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding:0 16px;border-radius:26px}
 .tk{overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .tk div{display:inline-block;animation:tick linear infinite;font-size:34px;font-weight:600}
 .tk span{margin-inline:34px}
@@ -219,9 +219,9 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-ite
 .tkl{display:flex;align-items:center;gap:0;height:62px;min-width:0;border-radius:99px;background:#1b135040;box-shadow:inset 0 2px 10px #0003,0 0 0 2px #ffffff30;overflow:hidden}
 .tkb{flex:none;height:100%;display:flex;align-items:center;padding:0 22px;background:linear-gradient(180deg,#ffffff38,#ffffff18);color:#fff;font:700 24px Almarai,sans-serif;border-inline-end:2px solid #ffffff40}
 .tkl .tk{flex:1;min-width:0;height:100%;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-.tkl .tk div{font-size:30px}
 #mnubtn.fb.alt{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;min-height:62px;font-size:24px;padding:6px 24px}
-footer .gear{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;width:62px;height:62px}
+.hbtns{display:flex;flex-direction:row-reverse;gap:10px;align-items:center;margin-right:auto}.hbtns #mnubtn.fb.alt{min-height:58px!important;font-size:24px!important;padding:4px 24px!important}.hbtns .gear{width:56px!important;height:56px!important;font-size:26px}
+header .gear{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;width:62px;height:62px}
 footer #qbtn{min-height:62px;font-size:24px;padding:6px 26px}
 .gear{width:64px;height:64px;border-radius:50%;border:0;background:#ffffff22;color:#fff;font-size:30px}
 /* overlays (inside the scaled stage) */
@@ -282,7 +282,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <header class="pnl">
     <div class="mid"><img class="lg" id="lgm" alt="" hidden><img class="lg" id="lgs" alt="" hidden><div class="schools" id="schools">المتوسطة الأولى بالتحلية<i>✦</i>ثانوية التحلية مسارات</div></div>
     <div class="brand"><b id="title">مرفأ التحلية</b><span id="sub">الشاشة التفاعلية</span></div>
-    <div class="clock"><div class="wx" id="wx" hidden></div><div><div class="t" id="time">--:--</div><div class="d" id="date"></div></div></div>
+    <div class="clock"><div class="hbtns"><button class="fb alt" id="mnubtn" type="button"><span class="mi">▦</span> القائمة</button><button class="gear" id="gear" type="button" aria-label="لوحة التحكم">⚙</button></div><div class="wx" id="wx" hidden></div><div><div class="t" id="time">--:--</div><div class="d" id="date"></div></div></div>
   </header>
   <div class="pb pnl"><div class="info" id="pinfo"></div><div id="segs"></div></div>
   <main>
@@ -293,8 +293,6 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <footer class="pnl">
     <button class="fb" id="qbtn" type="button">✦ شاركينا في المسابقة</button>
     <div class="tkl"><span class="tkb">📣 نشرة المرفأ</span><div class="tk"><div id="tk"></div></div></div>
-    <button class="fb alt" id="mnubtn" type="button"><span class="mi">▦</span> القائمة</button>
-    <button class="gear" id="gear" type="button" aria-label="لوحة التحكم">⚙</button>
   </footer>
 
 <div class="ov" id="mnu" hidden><div class="box mbox"><button class="x" type="button" data-close="mnu" aria-label="إغلاق">✕</button><h2 class="mh">القائمة</h2><div class="mgrid"><button class="mt" id="bdbtn" type="button"><span class="e">🏆</span>لوحة التقدّم</button>
@@ -1065,7 +1063,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612141848';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612141858';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
