@@ -29,7 +29,7 @@ button{cursor:pointer}
 #app::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 120px),repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 120px)}
 .pnl{position:relative;background:var(--glass);border-radius:30px;box-shadow:var(--neon);backdrop-filter:blur(6px)}
 /* header */
-header{display:grid;grid-template-columns:600px minmax(0,1fr) 720px;align-items:center;gap:24px;padding:0 34px}
+header{display:grid;grid-template-columns:560px minmax(0,1fr) 800px;align-items:center;gap:24px;padding:0 34px}
 .mid{display:flex;align-items:center;gap:22px}
 .lg{height:100px;width:auto;max-width:170px;object-fit:contain;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 10px #ffffffbb)}.lg.gray{filter:grayscale(1) contrast(1.1) drop-shadow(0 0 8px #fff)}.lg.white{filter:brightness(0) invert(1) drop-shadow(0 0 8px #ffffff88)}.lg[hidden]{display:none}
 .schools{font-weight:600;font-size:28px;line-height:1.3;display:grid;white-space:nowrap}
@@ -103,10 +103,11 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .cls li b{display:block;font-size:22px;line-height:1.2;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cls li span{font-size:17px;line-height:1.2;color:#e8e6ff}
 /* awareness panel */
-.aw{padding:22px 24px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:12px;align-content:start;text-align:center;min-height:0;overflow:hidden}
+.aw{padding:22px 24px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;align-content:stretch;text-align:center;min-height:0;overflow:hidden}
 .aw .chip{justify-self:center;font-size:26px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2600}
-.aw .ai{width:320px;height:250px;justify-self:center;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#2c2ab8,#4a3cf0 50%,#2f8bff);box-shadow:0 0 0 2px #c4f2ff,0 0 24px #6a3df099}
-.aw .ai svg,.aw .ai img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.aw .ai{min-height:0;height:100%;width:100%;display:flex;align-items:center;justify-content:center}
+.aw .ai img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:26px;box-shadow:0 0 0 2px #c4f2ff,0 0 24px #6a3df099}
+.aw .ai>svg{display:block;height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:6/5;border-radius:26px;background:linear-gradient(160deg,#2c2ab8,#4a3cf0 50%,#2f8bff);box-shadow:0 0 0 2px #c4f2ff,0 0 24px #6a3df099}
 .aw h4{margin:4px 0 0;font-size:38px;line-height:1.2;font-weight:800}
 .aw p{margin:0;font-size:26px;line-height:1.5;color:#f1efff}
 .aw .fade{animation:in .7s ease}
@@ -150,20 +151,19 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .winners small{display:block;font-size:20px;color:var(--mute);font-weight:400}
 .dots{position:absolute;bottom:12px;inset-inline:0;display:flex;justify-content:center;gap:8px}
 .dots i{width:34px;height:7px;border-radius:9px;background:#d4c9ff}
-.dots i.on{background:linear-gradient(90deg,var(--v),var(--b));width:34px}
-.showw .dots{inset-inline:310px 170px;gap:5px;flex-wrap:nowrap;overflow:hidden;bottom:22px}.showw .dots i{flex:1 1 0;max-width:22px;min-width:6px}.showw .dots i.on{max-width:34px;flex:2 1 0}
+.dots i.on{background:linear-gradient(90deg,var(--v),var(--b));width:60px}
 .nav{position:absolute;bottom:14px;display:flex;gap:8px;inset-inline-end:22px}
 .tslide~.nav{bottom:auto;top:26px}
 .nav button{width:56px;height:56px;border-radius:50%;border:0;background:var(--lav);font-size:28px;color:var(--v)}
 /* ticker */
-footer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding:0 16px;border-radius:26px}
+footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:0 16px;border-radius:26px}
 .tk{overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .tk div{display:inline-block;animation:tick linear infinite;font-size:34px;font-weight:600}
 .tk span{margin-inline:34px}
 .tk span::before{content:"✦";color:var(--gold2);margin-inline-end:34px}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(50%)}}
 .fb{border:0;border-radius:99px;padding:10px 28px;min-height:64px;font-size:26px;font-weight:700;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2600;white-space:nowrap;box-shadow:0 0 20px #f0b32388}
-#mnubtn{font-size:26px;padding:8px 30px;min-height:62px}#mnubtn .mi{font-size:30px;vertical-align:-3px}
+#mnubtn .mi{font-size:30px;vertical-align:-3px}
 .mbox{width:1240px!important;height:auto!important;padding:40px 48px 48px!important;background:linear-gradient(160deg,#fff,#f1ecff)!important}
 .mh{margin:0 0 26px;font-size:46px;color:var(--v);text-align:center}
 .mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}.mgrid .mt{grid-column:span 2}
@@ -227,6 +227,31 @@ footer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
 .pbb i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffffff30;font-size:17px}
 .pbb span{font-size:17px}.pbb.pbg{background:linear-gradient(160deg,#b9a5ff,#7a5cf5)}
 .pbb:active i{transform:scale(.94)}
+.hnav{display:flex;gap:12px;align-items:center;margin-right:auto}
+.clock{gap:14px!important}
+.hb{position:relative;flex:none;width:66px;height:66px;border-radius:50%;border:1.5px solid #f5c542cc;background:linear-gradient(160deg,#ffffff40,#ffffff12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 18px #2a1f8a40,inset 0 1px 0 #ffffff70;display:grid;place-items:center;cursor:pointer;padding:0;transition:box-shadow .3s,transform .2s}
+.hb:hover,.hb:focus-visible,.hb:active{box-shadow:0 0 0 3px #f5c54255,0 0 26px #ffd966aa,inset 0 1px 0 #ffffff80;transform:translateY(-1px)}
+.hb .cmp{width:52px;height:52px;filter:drop-shadow(0 0 4px #ffd96688)}.hb .gr{width:36px;height:36px;filter:drop-shadow(0 1px 3px #0004);transition:transform .6s}
+.hb:hover .gr,.hb:active .gr{transform:rotate(60deg)}
+.hb.spin .cmp{animation:cspin .9s cubic-bezier(.3,.7,.3,1)}@keyframes cspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.hb .rose{transform-origin:32px 32px;animation:sway 6s ease-in-out infinite}@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.hb::after{content:attr(data-tip);position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(-4px);white-space:nowrap;background:#1b1350e6;color:#fff;font:700 18px Almarai,sans-serif;padding:6px 14px;border-radius:10px;box-shadow:0 0 0 1px #f5c54299;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
+.hb:hover::after,.hb:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
+.drov{position:absolute;inset:0;z-index:12;background:#1b135055;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:dfade .35s ease}
+.drov[hidden]{display:none}.drov.out{animation:dfadeo .32s ease forwards}.drov.out .drw{animation:dslo .32s ease forwards}
+.drw{position:absolute;top:0;bottom:0;right:0;width:640px;padding:30px 30px 34px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(170deg,#ffffffd9,#f1ecffcc 55%,#e6f3ffcc);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-left:2px solid #f5c542aa;box-shadow:-20px 0 60px #2a1f8a55;border-radius:34px 0 0 34px;animation:dsl .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes dsl{from{transform:translateX(105%)}to{transform:none}}@keyframes dslo{to{transform:translateX(105%)}}@keyframes dfade{from{opacity:0}}@keyframes dfadeo{to{opacity:0}}
+.dhd{display:flex;align-items:center;gap:14px}.dhd h2{margin:0;flex:1;font-size:44px;color:var(--v);font-weight:800}.cmp.sm{width:58px;height:58px;filter:drop-shadow(0 0 6px #f5c54299)}
+.drx{width:58px;height:58px;border-radius:50%;border:1.5px solid #f5c542;background:#fff;color:var(--v);font-size:24px;cursor:pointer;box-shadow:0 4px 12px #2a1f8a33}
+.dsub{margin:0 0 10px;font-size:22px;color:#6a5fb0;padding-inline-start:72px}
+.dgrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:16px}
+.dc{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;min-height:0!important;padding:16px 12px!important;border-radius:26px!important;background:linear-gradient(165deg,#ffffffee,#f3efffdd)!important;color:var(--ink)!important;border:1.5px solid #d9cfff!important;box-shadow:0 6px 16px #5b3df01f!important;transition:transform .25s,box-shadow .25s,border-color .25s;font:inherit!important}
+.dc:hover,.dc:active,.dc:focus-visible{transform:translateY(-5px);border-color:#f5c542!important;box-shadow:0 12px 26px #5b3df033,0 0 22px #f5c54266!important}
+.dc .di{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:linear-gradient(160deg,#7b5cff,#4a35d8);color:#fff;box-shadow:0 0 0 3px #f5c542,0 6px 16px #4a35d855}.dc .di svg{width:56px;height:56px}
+.dc .dt{display:flex;flex-direction:column;gap:4px;text-align:center}.dc b{font-size:28px;color:#2a1f6e}.dc small{font-size:18px;color:#6a5fb0}
+.tkp{flex:none;width:44px;height:44px;margin-inline:10px 4px;border-radius:50%;border:1.5px solid #f5c542bb;background:#ffffff2a;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:inset 0 1px 0 #ffffff55;transition:box-shadow .2s}
+.tkp svg{width:22px;height:22px}.tkp:hover,.tkp:active{box-shadow:0 0 14px #ffd96699,inset 0 1px 0 #ffffff70}
+.tkl.paused #tk{animation-play-state:paused!important}
 .hbtns{display:flex;flex-direction:row-reverse;gap:10px;align-items:center;margin-right:auto}.hbtns #mnubtn.fb.alt{min-height:58px!important;font-size:24px!important;padding:4px 24px!important}.hbtns .gear{width:56px!important;height:56px!important;font-size:26px}
 header .gear{background:#fff;color:var(--v);box-shadow:0 4px 14px #0002;width:62px;height:62px}
 footer #qbtn{min-height:0;height:56px;font-size:22px;padding:0 22px 0 26px;display:flex;align-items:center;gap:10px;box-shadow:0 0 0 2px #fff6,0 4px 14px #f0b32355}footer #qbtn .qi{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#9b74ff,#5b3df0);color:#fff;font-size:18px}
@@ -289,21 +314,30 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <header class="pnl">
     <div class="mid"><img class="lg" id="lgm" alt="" hidden><img class="lg" id="lgs" alt="" hidden><div class="schools" id="schools">المتوسطة الأولى بالتحلية<i>✦</i>ثانوية التحلية مسارات</div></div>
     <div class="brand"><b id="title">مرفأ التحلية</b><span id="sub">الشاشة التفاعلية</span></div>
-    <div class="clock"><div class="wx" id="wx" hidden></div><div><div class="t" id="time">--:--</div><div class="d" id="date"></div></div></div>
+    <div class="clock"><div class="hnav"><button class="hb" id="gear" type="button" aria-label="الإعدادات" data-tip="الإعدادات"><svg class="gr" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5ZM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></button><button class="hb hbc" id="mnubtn" type="button" aria-label="وجهات المرفأ" data-tip="وجهات المرفأ"><svg class="cmp" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#d99a14"/></linearGradient></defs>
+<circle cx="32" cy="32" r="29" fill="none" stroke="url(#cg1)" stroke-width="2.4"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="url(#cg1)" stroke-width="1" opacity=".8"/>
+<g stroke="url(#cg1)" stroke-width="1.4" stroke-linecap="round"><path d="M32 3.5v4M32 56.5v4M3.5 32h4M56.5 32h4"/><path d="M11.8 11.8l2.6 2.6M49.6 49.6l2.6 2.6M52.2 11.8l-2.6 2.6M14.4 49.6l-2.6 2.6" opacity=".75"/></g>
+<g class="rose"><path d="M32 9 36 28 32 32 28 28Z" fill="url(#cg2)"/><path d="M32 55 28 36 32 32 36 36Z" fill="#fff8e1" stroke="#d99a14" stroke-width=".8"/><path d="M55 32 36 36 32 32 36 28Z" fill="#fff8e1" stroke="#d99a14" stroke-width=".8"/><path d="M9 32 28 28 32 32 28 36Z" fill="url(#cg2)"/>
+<path d="M32 32 44 20 38 30Z M32 32 20 44 26 34Z" fill="url(#cg2)" opacity=".7"/><path d="M32 32 44 44 34 38Z M32 32 20 20 30 26Z" fill="#fff3c4" opacity=".7"/></g>
+<circle cx="32" cy="32" r="3.2" fill="#fff" stroke="#d99a14" stroke-width="1.4"/><text x="32" y="7.2" text-anchor="middle" font-size="5" font-weight="700" fill="#ffe9a3" font-family="Arial">N</text></svg></button></div><div class="wx" id="wx" hidden></div><div><div class="t" id="time">--:--</div><div class="d" id="date"></div></div></div>
   </header>
   <div class="pb pnl"><div class="info" id="pinfo"></div><div id="segs"></div></div>
   <main>
     <aside class="aw pnl" id="aw"></aside>
-    <div class="showw"><section class="show" id="show" aria-live="polite"></section><div class="ctl" id="ctl">أخبار المرفأ</div><div class="pbtns"><button class="pbb" id="mnubtn" type="button"><i>▦</i><span>القائمة</span></button><button class="pbb pbg" id="gear" type="button" aria-label="لوحة التحكم"><i>⚙</i><span>الإعدادات</span></button></div></div>
+    <div class="showw"><section class="show" id="show" aria-live="polite"></section><div class="ctl" id="ctl">أخبار المرفأ</div></div>
     <aside class="day pnl" id="day"></aside>
   </main>
   <footer class="pnl">
+        <div class="tkl" id="tkl"><span class="tkb">📣 نشرة المرفأ</span><button class="tkp" id="tkp" type="button" aria-label="إيقاف الشريط مؤقتًا" title="إيقاف مؤقت"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg></button><div class="tk"><div id="tk"></div></div></div>
     <button class="fb" id="qbtn" type="button"><span class="qi">✦</span>شاركينا في المسابقة</button>
-    <div class="tkl"><span class="tkb">📣 نشرة المرفأ</span><div class="tk"><div id="tk"></div></div></div>
   </footer>
 
-<div class="ov" id="mnu" hidden><div class="box mbox"><button class="x" type="button" data-close="mnu" aria-label="إغلاق">✕</button><h2 class="mh">القائمة</h2><div class="mgrid"><button class="mt" id="bdbtn" type="button"><span class="e">🏆</span>لوحة التقدّم</button>
-    <button class="mt" id="ttbtn" type="button"><svg viewBox="0 0 24 24" width="28" height="28"  aria-hidden="true" class="ic"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M14 14h3M7 17h3" stroke="currentColor" stroke-width="2"/></svg>الجدول الدراسي</button><button class="mt" id="exbtn" type="button"><span class="e">🤸</span>تمارين الصباح</button><button class="mt" id="anbtn" type="button"><span class="e">🇸🇦</span>النشيد الوطني</button><button class="mt" id="azbtn" type="button"><span class="e">🤲</span>أذكار ودعاء</button><button class="mt" id="refbtn" type="button" style="background:linear-gradient(160deg,#3cc6a8,#1f8f86)"><span class="e">⟳</span>تحديث الشاشة</button></div></div></div>
+<div class="drov" id="mnu" hidden><aside class="drw" role="dialog" aria-label="وجهات المرفأ"><div class="dhd"><svg class="cmp sm" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#b8860b"/></linearGradient><linearGradient id="cg2b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#d99a14"/></linearGradient></defs>
+<circle cx="32" cy="32" r="29" fill="none" stroke="url(#cg1b)" stroke-width="2.4"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="url(#cg1b)" stroke-width="1" opacity=".8"/>
+<g stroke="url(#cg1b)" stroke-width="1.4" stroke-linecap="round"><path d="M32 3.5v4M32 56.5v4M3.5 32h4M56.5 32h4"/><path d="M11.8 11.8l2.6 2.6M49.6 49.6l2.6 2.6M52.2 11.8l-2.6 2.6M14.4 49.6l-2.6 2.6" opacity=".75"/></g>
+<g class="rose"><path d="M32 9 36 28 32 32 28 28Z" fill="url(#cg2b)"/><path d="M32 55 28 36 32 32 36 36Z" fill="#fff8e1" stroke="#d99a14" stroke-width=".8"/><path d="M55 32 36 36 32 32 36 28Z" fill="#fff8e1" stroke="#d99a14" stroke-width=".8"/><path d="M9 32 28 28 32 32 28 36Z" fill="url(#cg2b)"/>
+<path d="M32 32 44 20 38 30Z M32 32 20 44 26 34Z" fill="url(#cg2b)" opacity=".7"/><path d="M32 32 44 44 34 38Z M32 32 20 20 30 26Z" fill="#fff3c4" opacity=".7"/></g>
+<circle cx="32" cy="32" r="3.2" fill="#fff" stroke="#d99a14" stroke-width="1.4"/><text x="32" y="7.2" text-anchor="middle" font-size="5" font-weight="700" fill="#ffe9a3" font-family="Arial">N</text></svg><h2>وجهات المرفأ</h2><button class="drx" type="button" id="drx" aria-label="إغلاق">✕</button></div><p class="dsub">اختاري وجهتكِ في مرفأ مدرستكِ</p><div class="dgrid"><button class="mt dc" id="bdbtn" type="button"><span class="di"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 44h12M20 44l2-26h4l2 26"/><path d="M19 18h10l-2-5h-6z"/><path d="M22 13v-3a2 2 0 0 1 4 0v3"/><path d="M21 26h6M20.5 34h7"/><path d="M30 13l12-5M30 15l12 2M18 13 6 8M18 15 6 17" opacity=".7" stroke="#f5c542"/><path d="M8 44c4-2 8-2 12 0M28 44c4-2 8-2 12 0" opacity=".6"/></svg></span><span class="dt"><b>لوحة التقدّم</b><small>منارة المتسابقات وترتيبهن</small></span></button><button class="mt dc" id="ttbtn" type="button"><span class="di"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h24a4 4 0 0 1 4 4v28H14a4 4 0 0 1-4-4z"/><path d="M10 36a4 4 0 0 0 4 4"/><path d="M16 16h16M16 22h16M16 28h10"/><path d="M38 14h4v26a4 4 0 0 1-4 4H14" opacity=".6"/><circle cx="30" cy="31" r="3" stroke="#f5c542"/></svg></span><span class="dt"><b>الجدول الدراسي</b><small>سجلّ الحصص لكل فصل</small></span></button><button class="mt dc" id="exbtn" type="button"><span class="di"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><path d="M13 13l5.5 5.5M35 13l-5.5 5.5M13 35l5.5-5.5M35 35l-5.5-5.5" stroke="#f5c542" stroke-width="4"/><path d="M4 24c3-3 6-3 9 0M35 24c3-3 6-3 9 0" opacity=".6"/></svg></span><span class="dt"><b>تمارين الصباح</b><small>نشاط وحيوية قبل الإبحار</small></span></button><button class="mt dc" id="anbtn" type="button"><span class="di"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 44V6"/><path d="M14 8c6-3 10 3 16 0s8 1 12 0v16c-4 1-6-3-12 0s-10-3-16 0" fill="#1f8f4e" fill-opacity=".55"/><path d="M20 15h14M22 19h10" stroke="#fff" opacity=".9"/><path d="M6 44h20" /><circle cx="14" cy="5" r="1.6" fill="#f5c542" stroke="#f5c542"/></svg></span><span class="dt"><b>النشيد الوطني</b><small>سارعي للمجد والعلياء</small></span></button><button class="mt dc" id="azbtn" type="button"><span class="di"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8a16 16 0 1 0 10 28A13 13 0 0 1 30 8z"/><path d="M36 12l1.6 3.4 3.7.5-2.7 2.6.6 3.7-3.2-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z" fill="#f5c542" stroke="#f5c542" stroke-width="1"/><circle cx="12" cy="10" r="1" fill="currentColor"/><circle cx="42" cy="30" r="1" fill="currentColor"/></svg></span><span class="dt"><b>أذكار ودعاء</b><small>ابدئي يومكِ بذكر الله</small></span></button><button class="mt dc" id="refbtn" type="button"><span class="di"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4" stroke="#f5c542"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8M10 10l5.7 5.7M32.3 32.3 38 38M38 10l-5.7 5.7M15.7 32.3 10 38"/><circle cx="24" cy="4" r="2" fill="currentColor"/><circle cx="24" cy="44" r="2" fill="currentColor"/><circle cx="4" cy="24" r="2" fill="currentColor"/><circle cx="44" cy="24" r="2" fill="currentColor"/></svg></span><span class="dt"><b>تحديث الشاشة</b><small>جلب أحدث نسخة للشاشة</small></span></button></div></aside></div>
 <div class="ov" id="quiz" hidden><div class="box" id="qbox"></div></div>
 <div class="ov" id="pin" hidden><div class="box" style="width:520px">
   <button class="x" type="button" data-close="pin" aria-label="إغلاق">✕</button>
@@ -844,8 +878,11 @@ function ttGrid(k,ed){const now=new Date();const di=now.getDay();const st=stageS
 function drawTT(){if(!ttc)ttc=CK[0];$('#ttbox').innerHTML=`<button class="x" type="button" data-close="ttv" aria-label="إغلاق">✕</button><h2>جدول الحصص الأسبوعي</h2><div class="tabs">${CK.map(k=>`<button type="button" data-ttc="${k}" class="${ttc==k?'on':''}">${esc(cname(k))}</button>`).join('')}</div>${ttGrid(ttc,false)}`}
 $('#qbtn').addEventListener('click',openQuiz);
 $('#refbtn').addEventListener('click',()=>hardReload());
-$('#mnubtn').addEventListener('click',()=>{$('#mnu').hidden=false;clearTimeout(idleT);idleT=setTimeout(()=>{$('#mnu').hidden=true},60000)});
-$('#mnu').addEventListener('click',e=>{if(e.target.closest('.mt'))$('#mnu').hidden=true;else if(e.target===$('#mnu'))$('#mnu').hidden=true});
+function closeMnu(){const o=$('#mnu');if(o.hidden)return;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.classList.remove('out')},320)}
+$('#mnubtn').addEventListener('click',()=>{const b=$('#mnubtn');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');$('#mnu').classList.remove('out');$('#mnu').hidden=false;clearTimeout(idleT);idleT=setTimeout(closeMnu,60000)});
+$('#drx').addEventListener('click',closeMnu);
+const TKP='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>',TKR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5Z" fill="currentColor"/></svg>';$('#tkp').addEventListener('click',e=>{e.stopPropagation();const l=$('#tkl'),p=l.classList.toggle('paused');const b=$('#tkp');b.innerHTML=p?TKR:TKP;b.setAttribute('aria-label',p?'تشغيل الشريط':'إيقاف الشريط مؤقتًا');b.title=p?'تشغيل':'إيقاف مؤقت'});
+$('#mnu').addEventListener('click',e=>{if(e.target.closest('.mt')){$('#mnu').hidden=true}else if(!e.target.closest('.drw'))closeMnu()});
 const VIDS={ex:{t:'تمارين الصباح',def:'video/exercise.mp4'},an:{t:'النشيد الوطني',def:'video/anthem-v5.mp4?v=5'}};
 const fmtT=t=>isFinite(t)?Math.floor(t/60)+':'+pad2(Math.floor(t%60)):'0:00';
 function vbar(vd){const o=$('#vov');const bar=document.createElement('div');bar.className='vbar';
@@ -1070,7 +1107,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612141916';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612141937';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
