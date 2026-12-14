@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#4a46ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>مرفأ التحلية</title>
-<meta name="claude:search" content="شاشة مدرسية رقمية تفاعلية تعرض الساعة والتاريخ الهجري والميلادي والحصة الحالية لكل مرحلة مع عدّاد الدقائق المتبقية، وشرائح متناوبة للإعلانات والمبادرات والإنجازات والمناسبات والنصائح وهل تعلم. فيها سؤال أسبوعي تجيب عنه الطالبات باللمس، ولوحة تحكم برمز سري لتعديل المحتوى وأوقات الحصص ومراجعة الإجابات. تصميم مشرق بالبنفسجي والأزرق مع توهج وذهبي، يشبه شاشات اللافتات الرقمية في المدارس.">
+<meta name="claude:search" content="شاشة مدرسية رقمية تفاعلية تعرض الساعة والتاريخ الهجري والميلادي والحصة الحالية لكل مرحلة مع عدّاد الدقائق المتبقية، وشرائح متناوبة للإعلانات والمبادرات والإنجازات والمناسبات والنصائح وهل تعلم. فيها مسابقة يومية تجيب عنها الطالبات باللمس، ولوحة تحكم برمز سري لتعديل المحتوى وأوقات الحصص ومراجعة الإجابات. تصميم مشرق بالبنفسجي والأزرق مع توهج وذهبي، يشبه شاشات اللافتات الرقمية في المدارس.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -522,11 +522,11 @@ const DEF={
  title:'مرفأ التحلية',sub:'الشاشة التفاعلية',schools:['المتوسطة الأولى بالتحلية','ثانوية التحلية مسارات'],
  tt:TT0,pin:'1234',dur:12,sound:true,logos:{s:null,m:null,gray:false},
  stages:[{name:'المدرسة',gen:{...G0},p:gen(G0)},{name:'المدرسة',gen:{...G0},p:gen(G0)}],
- ticker:['كل يوم دراسي فرصة جديدة للإنجاز','الحضور المبكر بداية ليوم ناجح','انضباطكِ عنوان تميّزكِ','المحافظة على نظافة المدرسة مسؤوليتنا جميعًا','شاركي في سؤال الأسبوع واكسبي التكريم'],
+ ticker:['كل يوم دراسي فرصة جديدة للإنجاز','الحضور المبكر بداية ليوم ناجح','انضباطكِ عنوان تميّزكِ','المحافظة على نظافة المدرسة مسؤوليتنا جميعًا','شاركي في المسابقة اليومية واجمعي النقاط'],
  slides:[
   {id:'c1',t:'camp',on:true,src:'p1',files:CAMPF,h:'حملة يا مال العز',tt:'اعتزاز.. مبادرة تُجسّد الوفاء',x:'من رسالتنا التعليمية والوطنية.. نفخر بمشاركتنا'},
   {id:'s2',t:'ann',on:true,tt:'الاستعداد لاختبارات نهاية الفصل',x:'خططي، راجعي، أنجزي. تمنياتنا لطالباتنا بالتوفيق والتميّز.',ic:'mega'},
-  {id:'s3',t:'ini',on:true,tt:'مبادرة سؤال الأسبوع',x:'كل أحد سؤال جديد في مادة: العلوم، الرياضيات، لغتي، الإنجليزي، والدراسات الاجتماعية، والتكريم يوم الخميس.',ic:'bulb'},
+  {id:'s3',t:'ini',on:true,tt:'المسابقة اليومية',x:'كل يوم من الأحد إلى الخميس ٣ أسئلة جديدة لكل مرحلة في مواد مختلفة. اجمعي النقاط وتابعي لوحة التقدّم، والتكريم في نهاية الفصل الدراسي.',ic:'bulb'},
   {id:'sm',t:'ini',on:true,pin:1,qimg:'sawt',h:'صوتك مسموع',tt:'«صوتك مسموع»',x:'رأيك يهمنا! شاركينا اقتراحاتك وملاحظاتك عن مدرستنا، وكل صوت يصل ويُقرأ باهتمام.'},
   {id:'s6',t:'ini',on:true,qr:'must',tt:'تدرّبي على تطبيق «مستقبلهم»',x:'تطبيق هيئة تقويم التعليم للتدرّب على نافس والقدرات والتحصيلي. ١٠ دقائق يوميًا في البيت تصنع الفرق.',ic:'star'},
   {id:'s4',t:'ach',on:true,sample:true,tt:'تكريم المتميزات في الحضور',x:'شكرًا لطالباتنا الملتزمات بالحضور المبكر طوال الشهر.',ic:'cup'},
@@ -768,8 +768,8 @@ async function renderSlide(){const s=deck[idx];const q=cfg.quiz;let chip,h,x,ext
  if(s.t=='camp'){let im=(s.img?await getImg(s.img):null)||(s.src?POSTERS[s.src]:null);if(s.files&&s.files.length){const L=[...(im?[im]:[]),...s.files];im=L[(s.fi=((s.fi??-1)+1))%L.length]}if(deck[idx]!==s)return;$('#show').innerHTML=`<div class="cslide"><div class="ctext"><span class="chip">${esc(s.h||'حملة')}</span><h2>${esc(s.tt||'')}</h2>${s.x?`<p>${esc(s.x)}</p>`:''}</div>${im?`<div class="poster"><img alt="" src="${esc(im)}"></div>`:''}</div>`+dotsNav();return}
  if(s.t=='prog'){const R=(cfg.board||{}).rows||[];const mx=Math.max(1,...R.map(r=>r.p));$('#show').innerHTML=`<div class="pslide"><div><span class="chip">🏆 المسابقة اليومية</span><h2>لوحة التقدّم حتى اليوم</h2><p>النقاط تتجمع حتى نهاية الفصل الدراسي الأول، والتكريم في نهايته. استمري يا بطلة!</p></div><div class="pbl">${R.slice(0,10).map((r,i)=>`<div class="pr"><b>${i+1}</b><span>${esc(r.n)}<small>${esc(r.c)}</small></span><i><em style="width:${Math.max(6,r.p/mx*100)}%"></em></i><u>${r.p} نقطة</u></div>`).join('')}</div></div>`+dotsNav();return}
  if(s.t=='table'){$('#show').innerHTML=tableSlide()+dotsNav();return}
- if(s.t=='quiz'){chip='سؤال الأسبوع · '+esc(q.s||q.c);h=`<span style="font-size:52px">${esc(q.q)}</span>`;x='';ic='q';extra=`<div class="qopts">${q.o.map((o,i)=>`<div>${'أبجد'[i]}) ${esc(o)}</div>`).join('')}</div><button class="go" type="button" data-quiz>المسي هنا للإجابة</button>`}
- else if(s.t=='win'){chip='تكريم سؤال الأسبوع';h='مبارك للفائزات!';x='شكرًا لكل من شاركت، ونلتقي يوم الأحد مع سؤال جديد.';ic='cup';extra=`<div class="winners">${q.winners.map(w=>`<div>${esc(w.name)}<small>${esc(w.cls)}</small></div>`).join('')}</div>`}
+ if(s.t=='quiz'){chip='سؤال اليوم · '+esc(q.s||q.c);h=`<span style="font-size:52px">${esc(q.q)}</span>`;x='';ic='q';extra=`<div class="qopts">${q.o.map((o,i)=>`<div>${'أبجد'[i]}) ${esc(o)}</div>`).join('')}</div><button class="go" type="button" data-quiz>المسي هنا للإجابة</button>`}
+ else if(s.t=='win'){chip='تكريم المسابقة';h='مبارك للفائزات!';x='شكرًا لكل من شاركت، ونلتقي غدًا مع أسئلة جديدة.';ic='cup';extra=`<div class="winners">${q.winners.map(w=>`<div>${esc(w.name)}<small>${esc(w.cls)}</small></div>`).join('')}</div>`}
  else if(s.t=='tip'||s.t=='fact'){chip=esc(s.h);h=esc(s.tt);x=esc(s.x);ic=s.ic}
  else{chip=TYPES[s.t]||'';h=esc(s.tt);x=esc(s.x);ic=s.ic||{ann:'mega',ini:'bulb',ach:'cup',evt:'cal'}[s.t];
   if(s.t=='evt'&&s.d){if(s.auto)extra='';const n=daysTo(s.d);extra=`<div class="count">${n<=0?'<div><b>اليوم</b><span>موعدنا</span></div>':`<div><b>${n}</b><span>${n==1?'يوم':n<=10?'أيام':'يومًا'} متبقية</span></div>`}<div><b style="font-size:34px">${esc(greg.format(new Date(s.d+'T00:00')))}</b><span>${esc(hijri.format(new Date(s.d+'T12:00')))}</span></div></div>`}
@@ -785,7 +785,8 @@ $('#show').addEventListener('click',e=>{const n=e.target.closest('[data-nav]');i
 /* ---------- header/ticker ---------- */
 function drawCtl(){const e=$('#ctl');if(!e)return;const t=cfg.ctitle??'أخبار المرفأ';e.textContent=t;e.hidden=!t}
 async function drawLogos(){const L=cfg.logos||{};for(const[k,el]of[['s','#lgs'],['m','#lgm']]){const im=$(el);const d=(L[k]?await getImg(L[k]):null)||(L.hide?null:(k=='s'?LOGO_S:LOGO_M));im.hidden=!d;if(d)im.src=d;const md=L.mode||(L.gray?'gray':'white');im.classList.toggle('gray',md=='gray');im.classList.toggle('white',md=='white')}}
-function applyCfg(){{const c1=(cfg.content||[]).find(c=>c.id=='c1');if(c1&&!c1.files)c1.files=CAMPF}if(cfg.slides&&!cfg.slides.some(x=>x.id=='sm')){const d=DEF.slides.find(x=>x.id=='sm');if(d)cfg.slides.splice(1,0,structuredClone(d))}(cfg.stages||[]).forEach(st=>{const g=st.gen||{};if((!g.lineup&&g.start=='07:30'&&+g.len==40&&+g.count==7&&+g.breakAfter==3&&+g.breakLen==30)||(g.lineup=='07:15'&&g.start=='07:30'&&+g.len==40&&+g.count==6&&+g.breakLen==20)){st.gen={...G0};st.p=gen(G0)}});(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+function migWeekly(){try{(cfg.slides||[]).forEach(s=>{if(s.tt==='مبادرة سؤال الأسبوع'){s.tt='المسابقة اليومية';if(s.x==='كل أحد سؤال جديد في مادة: العلوم، الرياضيات، لغتي، الإنجليزي، والدراسات الاجتماعية، والتكريم يوم الخميس.')s.x='كل يوم من الأحد إلى الخميس ٣ أسئلة جديدة لكل مرحلة في مواد مختلفة. اجمعي النقاط وتابعي لوحة التقدّم، والتكريم في نهاية الفصل الدراسي.'}});if(Array.isArray(cfg.ticker))cfg.ticker=cfg.ticker.map(t=>t==='شاركي في سؤال الأسبوع واكسبي التكريم'?'شاركي في المسابقة اليومية واجمعي النقاط':t)}catch(e){}}
+function applyCfg(){migWeekly();{const c1=(cfg.content||[]).find(c=>c.id=='c1');if(c1&&!c1.files)c1.files=CAMPF}if(cfg.slides&&!cfg.slides.some(x=>x.id=='sm')){const d=DEF.slides.find(x=>x.id=='sm');if(d)cfg.slides.splice(1,0,structuredClone(d))}(cfg.stages||[]).forEach(st=>{const g=st.gen||{};if((!g.lineup&&g.start=='07:30'&&+g.len==40&&+g.count==7&&+g.breakAfter==3&&+g.breakLen==30)||(g.lineup=='07:15'&&g.start=='07:30'&&+g.len==40&&+g.count==6&&+g.breakLen==20)){st.gen={...G0};st.p=gen(G0)}});(cfg.slides||[]).forEach(x=>{if(x.id=='s6'&&!x.qr){const d=DEF.slides.find(y=>y.id=='s6');Object.assign(x,{qr:d.qr,x:d.x})}});(cfg.slides||[]).forEach(x=>{if(['s2','s3','s6'].includes(x.id))x.sample=false});if(['شاشة التحلية','منارة التحلية'].includes(cfg.title))cfg.title='مرفأ التحلية';$('#title').textContent=cfg.title;$('#sub').textContent=cfg.sub;$('#schools').innerHTML=cfg.schools.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
  const tk=$('#tk');const tks=[...cfg.ticker.filter(Boolean),...CREDITS].map(t=>`<span>${esc(t)}</span>`).join('');tk.innerHTML=tks+tks;tk.style.animationDuration=Math.max(20,cfg.ticker.join('').length*.28)+'s';
  $('#qbtn').style.display=quizOpen(new Date())?'':'none';drawLogos();drawCtl();renderAw();if(typeof manualWx=='function')manualWx();tick(true);buildDeck();renderSlide()}
 let lastBell='';
@@ -1057,7 +1058,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612141832';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612141845';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
