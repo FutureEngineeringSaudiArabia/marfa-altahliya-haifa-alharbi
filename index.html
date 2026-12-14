@@ -261,7 +261,8 @@ footer #qbtn{min-height:0;height:56px;font-size:22px;padding:0 22px 0 26px;displ
 .ov{position:absolute;inset:0;background:#2a1f8a99;backdrop-filter:blur(6px);display:grid;place-items:center;padding:40px;z-index:10;color:var(--ink)}
 .ov[hidden]{display:none}
 .box{background:#fff;border-radius:34px;box-shadow:0 0 0 3px #c4f2ff,0 0 50px #8b5cffaa;width:1200px;max-width:100%;max-height:100%;overflow:auto;padding:44px 50px;position:relative}
-#wctl{position:fixed;top:0;left:14px;z-index:50;display:flex;gap:2px;padding:0 4px 4px;border-radius:0 0 12px 12px;background:#1b1350aa;opacity:0;transition:opacity .3s}#wctl::before{content:"";position:absolute;left:-14px;right:-30px;top:0;height:46px;z-index:-1}#wctl:hover,#wctl:focus-within{opacity:1}#wctl:hover{opacity:1}#wctl button{width:38px;height:26px;border:0;border-radius:0 0 8px 8px;background:transparent;color:#fff;font:700 15px/1 Tahoma,sans-serif;cursor:pointer}#wctl button[data-w=close]:hover{background:#e5484d}#vbtn.off{animation:vpulse 1.6s infinite}@keyframes vpulse{50%{background:#ffd24a88}}#wmsg{position:fixed;top:40px;left:8px;z-index:51;max-width:420px;background:#fff;color:#2b1a7a;border-radius:14px;padding:12px 16px;font-size:18px;box-shadow:0 10px 30px #0004}
+#wctl{position:fixed;top:0;left:14px;z-index:50;display:flex;gap:2px;padding:0 4px 4px;border-radius:0 0 12px 12px;background:#1b1350dd;opacity:0;transform:translateY(-110%);pointer-events:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}#wctl.open{opacity:1;transform:none;pointer-events:auto}
+#wtab{position:fixed;top:0;left:14px;z-index:49;width:40px;height:34px;border:1.5px solid #f5c542aa;border-top:0;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#1b135066,#ffffff22);backdrop-filter:blur(6px);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 4px 12px #2a1f8a40;transition:top .35s cubic-bezier(.2,.8,.2,1),box-shadow .2s}#wtab:hover{box-shadow:0 0 14px #ffd96699}#wtab svg{width:22px;height:22px;transition:transform .35s}#wtab.open{top:30px}#wtab.open svg{transform:rotate(180deg)}#wctl:hover{opacity:1}#wctl button{width:38px;height:26px;border:0;border-radius:0 0 8px 8px;background:transparent;color:#fff;font:700 15px/1 Tahoma,sans-serif;cursor:pointer}#wctl button[data-w=close]:hover{background:#e5484d}#vbtn.off{animation:vpulse 1.6s infinite}@keyframes vpulse{50%{background:#ffd24a88}}#wmsg{position:fixed;top:40px;left:8px;z-index:51;max-width:420px;background:#fff;color:#2b1a7a;border-radius:14px;padding:12px 16px;font-size:18px;box-shadow:0 10px 30px #0004}
 .x{position:absolute;top:18px;inset-inline-end:18px;width:60px;height:60px;border-radius:50%;border:0;background:var(--lav);font-size:26px}
 .box h2{margin:0 0 10px;font-size:44px;line-height:1.2}
 .box .chip{font-size:24px}
@@ -346,7 +347,7 @@ td input,td select{min-height:50px;font-size:20px;padding:6px 10px}
   <div class="pinv" id="pinv"></div><div class="msg" id="pinm"></div>
   <div class="pin" id="pad"></div>
 </div></div>
-<div id="wctl" dir="ltr"><button type="button" data-w="close" title="إغلاق" aria-label="إغلاق">✕</button><button type="button" data-w="max" title="ملء الشاشة" aria-label="تكبير">▢</button><button type="button" data-w="min" title="تصغير" aria-label="تصغير">—</button><button type="button" data-w="ref" title="تحديث الشاشة" aria-label="تحديث">⟳</button><button type="button" id="vbtn" class="off" title="تفعيل الصوت" aria-label="تفعيل الصوت">🔇</button></div><div id="wmsg" hidden></div>
+<button id="wtab" type="button" aria-label="أدوات الشاشة" title="أدوات الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="#ffcf3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M12 6.5V21M8 10h8M4 14c0 4 3.5 7 8 7s8-3 8-7M4 14l-1.5 2M4 14l2 1.2M20 14l1.5 2M20 14l-2 1.2"/></svg></button><div id="wctl" dir="ltr"><button type="button" data-w="close" title="إغلاق" aria-label="إغلاق">✕</button><button type="button" data-w="max" title="ملء الشاشة" aria-label="تكبير">▢</button><button type="button" data-w="min" title="تصغير" aria-label="تصغير">—</button><button type="button" data-w="ref" title="تحديث الشاشة" aria-label="تحديث">⟳</button><button type="button" id="vbtn" class="off" title="تفعيل الصوت" aria-label="تفعيل الصوت">🔇</button></div><div id="wmsg" hidden></div>
 <div class="ov adm" id="adm" hidden><div class="box">
   <button class="x" type="button" data-close="adm" aria-label="إغلاق">✕</button>
   <h2>لوحة التحكم</h2>
@@ -1098,7 +1099,9 @@ async function exitFs(){try{if(document.fullscreenElement)await document.exitFul
 $('#vbtn').addEventListener('click',e=>{e.stopPropagation();unlockVoice();chime('start')});
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!vOK){unlockVoice();const t=$('#vtip');if(t)t.remove()}},{capture:true,passive:true}));
 try{if(sessionStorage.getItem('marfaVoice')=='1'&&!vOK){const t=document.createElement('div');t.id='vtip';t.textContent='👆 المسي الشاشة مرة لتشغيل الصوت';t.style.cssText='position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:60;background:#f0b323;color:#3a2600;font:700 30px Almarai,sans-serif;padding:14px 34px;border-radius:99px;box-shadow:0 0 30px #f0b323aa;pointer-events:none';document.body.appendChild(t)}}catch(e){}
-$('#wctl').addEventListener('click',async e=>{const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
+let wT;function wOpen(o){$('#wctl').classList.toggle('open',o);$('#wtab').classList.toggle('open',o);clearTimeout(wT);if(o)wT=setTimeout(()=>wOpen(false),8000)}
+$('#wtab').addEventListener('click',e=>{e.stopPropagation();wOpen(!$('#wctl').classList.contains('open'))});
+$('#wctl').addEventListener('click',async e=>{if($('#wctl').classList.contains('open')){clearTimeout(wT);wT=setTimeout(()=>wOpen(false),8000)}const b=e.target.closest('[data-w]');if(!b)return;const w=b.dataset.w;
  if(w=='ref'){hardReload();return}
  if(w=='max'){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){wmsg('المتصفح لم يسمح بملء الشاشة، اضغطي F11')}}
  if(w=='min'){await exitFs();wmsg('خرجتِ من ملء الشاشة. لتصغير النافذة بالكامل استخدمي زر التصغير في المتصفح أو زر الرئيسية في الشاشة.')}
@@ -1109,7 +1112,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612141951';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612142004';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
