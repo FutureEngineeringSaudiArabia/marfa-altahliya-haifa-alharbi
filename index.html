@@ -129,6 +129,17 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .tg td small{display:block;font-weight:600;font-size:26px;color:#141a5c}
 .tslide~.dots{display:none}.tslide~.nav{bottom:auto;top:30px}
 .tg .cur{background:linear-gradient(180deg,#ffd966,#f0b323);color:#2a1a00}
+/* exam timetable slide */
+.xslide{height:calc(100% + 30px);margin:0 0 -30px;min-height:0;padding:0 22px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;animation:in .7s ease}
+.xslide h2{display:inline;margin:0 16px 0 0;font-size:44px;line-height:1.1;color:var(--ink)}
+.xg{border-collapse:separate;border-spacing:4px;height:100%;width:100%;table-layout:fixed}
+.xg th,.xg td{text-align:center;border:0;border-radius:12px;padding:2px 3px;line-height:1.05}
+.xg thead th{color:#fff;font-size:28px;height:44px}.xg thead .xm{background:linear-gradient(90deg,var(--v),var(--b))}.xg thead .xs{background:linear-gradient(90deg,#0f7f8f,#1f9d7a)}.xg thead .xd{background:var(--ink);width:118px}
+.xg tbody th{background:var(--lav);box-shadow:inset 0 0 0 1px #cfc5ff;color:var(--v);font-size:28px}.xg tbody th small{display:block;font-size:20px;font-weight:700;color:var(--mute)}
+.xg td{background:#f6f3ff;box-shadow:inset 0 0 0 1px #cfc5ff;color:var(--ink);font-size:27px;line-height:1.12;white-space:nowrap;overflow:hidden}.xg td div+div{margin-top:4px;padding-top:4px;border-top:1px dashed #b9adf5}
+.xg td b{display:block;font-size:1em;font-weight:800}.xg td small{display:block;font-size:21px;margin-top:2px;font-weight:700;color:#141a5c}.xg td i{font-style:normal;color:#b3aad8;font-size:26px}
+.xg tr.now th,.xg tr.now td{background:linear-gradient(180deg,#ffd966,#f0b323);box-shadow:none;color:#2a1a00}.xg tr.now th small,.xg tr.now td small{color:#3a2600}
+.xg .xb{display:inline-block;font-style:normal;font-size:18px;background:var(--ink);color:#ffd966;border-radius:99px;padding:1px 10px;margin-top:3px}.xslide~.dots{display:none}.xslide~.nav{bottom:auto;top:30px}
 .tg .cur small{color:#5a3d00}
 .cslide~.nav{inset-inline-end:auto;inset-inline-start:22px}.cslide~.dots{justify-content:flex-start;padding-inline:30px 400px;gap:5px}.cslide~.dots i{width:16px}.cslide~.dots i.on{width:30px}
 .pst{height:100%;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 24px;animation:in .7s ease}.pst img{height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:22px;box-shadow:0 0 0 3px #f0d27a,0 8px 26px #2a1f8a33}
@@ -443,6 +454,34 @@ const TIPS0=[
  {t:'fact',h:'هل تعلم؟',tt:'الميتوكوندريا مصنع الطاقة',x:'تنتج الميتوكوندريا معظم الطاقة التي تحتاجها الخلية. (الأحياء)',ic:'cell'}
 ];
 const TIPS=TIPS0.filter(t=>t.t=='tip');
+/* جدول الاختبارات النهائية (الفصل الأول ١٤٤٨) — من ملفي المدرسة */
+const EXAM={until:'2027-01-06',days:[
+ {d:'2026-12-31',n:'الخميس',hd:'٢٢/٧',c:{'1م':[['رياضيات','7:30','10:00']],'2م':[['علوم','7:30','9:30']],'3م':[['رياضيات','7:30','10:00']],'1ث':[['رياضيات','7:30','10:00'],['كفايات لغوية','10:30','12:30']],'2ث':[['رياضيات','7:30','10:00'],['كفايات لغوية','10:30','12:30']],'3ث':[['فيزياء','7:30','10:00']]}},
+ {d:'2027-01-03',n:'الأحد',hd:'٢٥/٧',c:{'1م':[['علوم','7:30','9:30']],'2م':[['رياضيات','7:30','10:00']],'3م':[['علوم','7:30','9:30']],'1ث':[['كيمياء','7:30','9:00']],'2ث':[['فيزياء','7:30','9:30']],'3ث':[['رياضيات','7:30','9:30'],['علم الأرض','10:00','11:30']]}},
+ {d:'2027-01-04',n:'الاثنين',hd:'٢٦/٧',c:{'1م':[['لغتي','7:30','10:00']],'2م':[['لغتي','7:30','10:00']],'3م':[['إنجليزي','7:30','9:30']],'1ث':[['إنجليزي','7:30','9:30']],'2ث':[['أحياء','7:30','9:30']],'3ث':[['كيمياء','7:30','9:00']]}},
+ {d:'2027-01-05',n:'الثلاثاء',hd:'٢٧/٧',c:{'1م':[['إنجليزي','7:30','9:30']],'2م':[['إنجليزي','7:30','9:30']],'3م':[['لغتي','7:30','10:00']],'1ث':[['أحياء','7:30','10:00']],'2ث':[['كيمياء','7:30','10:00']],'3ث':[['إنجليزي','7:30','9:30']]}},
+ {d:'2027-01-06',n:'الأربعاء',hd:'٢٨/٧',c:{'2ث':[['إنجليزي','7:30','10:30']]}}]};
+function examOn(now){return !cfg.examOff&&ymd(now||new Date())<=EXAM.until}
+const EXTIPS=[
+ {sc:'study',tt:'خطة مذاكرة لكل يوم',x:'وزّعي المواد على الأيام حسب جدول الاختبارات، وابدئي بمادة الاختبار الأقرب.'},
+ {ic:'book',tt:'لخّصي بطريقتك',x:'اكتبي أهم القوانين والتعاريف في ورقة واحدة، وراجعيها صباح الاختبار.'},
+ {sc:'sleep',tt:'نامي مبكرًا ليلة الاختبار',x:'النوم الكافي يثبّت ما ذاكرتِه، والسهر يُضعف التركيز والذاكرة.'},
+ {ic:'q',tt:'حلّي أسئلة سابقة',x:'التدرّب على أسئلة الكتاب والاختبارات السابقة يعرّفك بنوع الأسئلة ويقلّل التوتر.'},
+ {sc:'food',tt:'لا تخرجي بدون فطور',x:'فطور خفيف مثل التمر والحليب والبيض يمنحك طاقة وتركيزًا طوال الاختبار.'},
+ {ic:'cal',tt:'جهّزي أدواتك من الليلة',x:'أقلام وممحاة ومسطرة وما تحتاجينه في حقيبتك قبل أن تنامي.'},
+ {ic:'sun',tt:'احضري مبكرًا',x:'الاختبارات تبدأ الساعة ٧:٣٠، والحضور المبكر يمنحك هدوءًا قبل البدء.'},
+ {ic:'heart',tt:'ابدئي بالدعاء',x:'«اللهم لا سهل إلا ما جعلته سهلًا، وأنت تجعل الحَزْن إذا شئت سهلًا».'},
+ {ic:'star',tt:'اقرئي السؤال كاملًا',x:'اقرئي كل سؤال بتمعّن قبل الإجابة، وانتبهي لكلمات مثل «ليس» و«أيّ مما يلي».'},
+ {ic:'bulb',tt:'ابدئي بالأسهل',x:'أجيبي عن الأسئلة التي تعرفينها أولًا، ثم عودي إلى الأصعب بثقة.'},
+ {ic:'cal',tt:'نظّمي وقتك في القاعة',x:'وزّعي وقت الاختبار على الأسئلة، ولا تقفي طويلًا عند سؤال واحد.'},
+ {ic:'star',tt:'راجعي قبل التسليم',x:'تأكدي من إجاباتك واسمك وكل الصفحات قبل تسليم ورقة الإجابة.'},
+ {sc:'quiet',tt:'الهدوء أثناء الاختبار',x:'هدوؤك يساعدك ويساعد زميلاتك على التركيز.'},
+ {sc:'honest',tt:'الأمانة في الاختبار',x:'إجابتك بجهدك هي نجاحك الحقيقي، والغش يضيّع تعبك.'},
+ {ic:'heart',tt:'تنفّسي بعمق',x:'إذا شعرتِ بالتوتر خذي نفسًا عميقًا ثلاث مرات، وتذكّري أنكِ استعددتِ جيدًا.'},
+ {sc:'water',tt:'اشربي الماء',x:'قليل من الجفاف يقلّل التركيز، فاشربي الماء قبل الاختبار وبعده.'},
+ {ic:'book',tt:'راجعي أولًا بأول',x:'مراجعة الدرس أكثر من مرة أقوى من مذاكرة كل شيء ليلة الاختبار.'},
+ {sc:'app',tt:'تدرّبي على «مستقبلهم»',x:'عشر دقائق يوميًا على أسئلة التطبيق تقوّي استعدادك للاختبارات.'}
+].map(t=>({t:'tip',h:'الاستعداد للاختبارات',ic:'book',...t}));
 const FACTS=[{t:'fact',h:'هل تعلم؟ · العلوم',tt:"الجلد أكبر عضو",x:"الجلد أكبر عضو في جسم الإنسان، تبلغ مساحته عند البالغ نحو مترين مربعين، ويحمي الجسم وينظّم حرارته بالتعرّق.",ic:'heart'},
 {t:'fact',h:'هل تعلم؟ · العلوم',tt:"الماء H₂O",x:"يتكوّن جزيء الماء من ذرتي هيدروجين وذرة أكسجين واحدة.",ic:'drop'},
 {t:'fact',h:'هل تعلم؟ · العلوم',tt:"الضوء يحتاج نحو ٨ دقائق",x:"لأن الشمس تبعد عن الأرض نحو ١٥٠ مليون كيلومتر، وسرعة الضوء نحو ٣٠٠ ألف كيلومتر في الثانية، فيصلنا ضوؤها بعد نحو ٨ دقائق و٢٠ ثانية.",ic:'sun'},
@@ -735,7 +774,7 @@ hands:()=>bgS('#e6f7ff','#c6ebff')+`<rect x="60" y="20" width="150" height="26" 
 };
 
 let awi=0;
-function awList(){return [...cfg.slides.filter(x=>x.on&&x.t=='msg').map(x=>({h:'رسالة اليوم',tt:x.tt,x:x.x,img:x.img,ic:'heart'})),...TIPS]}
+function awList(){return [...cfg.slides.filter(x=>x.on&&x.t=='msg').map(x=>({h:'رسالة اليوم',tt:x.tt,x:x.x,img:x.img,ic:'heart'})),...(examOn()?EXTIPS:TIPS)]}
 const FIMG={};FACTS.forEach((f,i)=>{if(i<35)f.fi=i+1});
 const TIPI=['water','study','honest','bully','food','sleep','app','respect','quiet','clean','hands'];
 async function renderAw(){const L=awList();const t=L[awi%L.length];const img=t.img?await getImg(t.img):(t.sc&&TIPI.includes(t.sc)?'tips/'+t.sc+'.jpg':null);
@@ -830,8 +869,10 @@ function buildDeck(){const now=new Date();const today=new Date(now.getFullYear()
  const own=new Set(content.map(c=>c.tt));content.unshift(...intlSoon(now).filter(e=>!own.has(e.tt)));if(showBoard(now))content.unshift({t:'prog',pin:1});
  const fill=FACTS;const out=[...content.filter(c=>c.t=='camp'||c.pin),{t:'table'}];const nf=()=>fill[(buildDeck.f=(buildDeck.f??Math.floor(Math.random()*fill.length))+1)%fill.length];
  const camps=content.filter(c=>c.t=='camp'||c.pin);content.filter(c=>c.t!='camp'&&!c.pin).forEach(c=>{out.push(c);out.push(nf())});for(let i=0;i<3;i++)out.push(nf());out.splice(Math.ceil(out.length/2),0,{t:'table'},...camps);
- deck=out;if(idx>=deck.length)idx=0}
+ if(examOn(now))out.unshift({t:'exam'});deck=out;if(idx>=deck.length)idx=0}
 function daysTo(d){const now=new Date();const a=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((new Date(d+'T00:00')-a)/864e5)}
+function examSlide(){const t=ymd(new Date());const hi=(EXAM.days.find(x=>x.d>=t)||{}).d;const tm=(a,b)=>`<bdi>${a}–${b}</bdi>`;
+ return `<div class="xslide"><div><span class="chip">الاختبارات النهائية</span><h2>جدول اختبارات الفصل الدراسي الأول</h2></div><table class="xg"><thead><tr><th rowspan="2" class="xd">اليوم</th><th colspan="3" class="xm">المرحلة المتوسطة</th><th colspan="3" class="xs">المرحلة الثانوية</th></tr><tr>${SC.map((c,i)=>`<th class="${i<3?'xm':'xs'}">${c}</th>`).join('')}</tr></thead><tbody>${EXAM.days.map(r=>`<tr class="${r.d==hi?'now':''}"><th>${r.n}<small><bdi>${r.hd}</bdi></small>${r.d==hi?`<em class="xb">${r.d==t?'اليوم':'القادم'}</em>`:''}</th>${CK.map(k=>{const L=r.c[k]||[];return `<td>${L.length?L.map(([s,a,b])=>`<div><b>${s}</b><small>${tm(a,b)}</small></div>`).join(''):'<i>—</i>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function tableSlide(){const now=new Date();const st=stageState(cfg.stages[0],now);const pp=st.P.filter(x=>x.k=='p');let day=now,ci=-1;if(st.off){day=nextSchoolDay(now)}else if(st.cur&&st.cur.k=='p')ci=pp.findIndex(x=>x.a==st.cur.a);const dk=dayKey(day);
  return `<div class="tslide"><div><span class="chip">جدول الحصص</span><h2>جدول يوم ${esc(dk)}</h2></div><table class="tg"><thead><tr><th style="width:96px">الفصل</th>${pp.map((x,i)=>`<th class="${i==ci?'cur':''}">${esc(x.n.replace('الحصة ',''))}<small style="display:block;font-size:15px;color:inherit;opacity:.85">${sh(x.a)}</small></th>`).join('')}</tr></thead><tbody>${CK.map((k,j)=>`<tr><th>${SC[j]}</th>${pp.map((_,i)=>{const v=(((cfg.tt||{})[k]||{})[dk]||[])[i]||'';const[a,t]=v.split(' – ');return `<td class="${i==ci?'cur':''}">${esc(ab(a)||'—')}${t?`<small>${esc(t)}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function vidEmbed(u){u=String(u||'').trim();if(!/^https:\/\//.test(u))return '';let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -845,6 +886,7 @@ async function renderSlide(){const s=deck[idx];const q=cfg.quiz;let chip,h,x,ext
  if(s.t=='poster'){$('#show').innerHTML=`<div class="pst"><img alt="${esc(s.tt||'')}" src="${esc(s.img)}"></div>`+dotsNav();return}
  if(s.t=='prog'){const R=(cfg.board||{}).rows||[];const mx=Math.max(1,...R.map(r=>r.p));$('#show').innerHTML=`<div class="pslide"><div><span class="chip">🏆 المسابقة اليومية</span><h2>لوحة التقدّم حتى اليوم</h2><p>النقاط تتجمع حتى نهاية الفصل الدراسي الأول، والتكريم في نهايته. استمري يا بطلة!</p></div><div class="pbl">${R.slice(0,10).map((r,i)=>`<div class="pr"><b>${i+1}</b><span>${esc(r.n)}<small>${esc(r.c)}</small></span><i><em style="width:${Math.max(6,r.p/mx*100)}%"></em></i><u>${r.p} نقطة</u></div>`).join('')}</div></div>`+dotsNav();return}
  if(s.t=='table'){$('#show').innerHTML=tableSlide()+dotsNav();return}
+ if(s.t=='exam'){$('#show').innerHTML=examSlide()+dotsNav();return}
  if(s.t=='quiz'){chip='سؤال اليوم · '+esc(q.s||q.c);h=`<span style="font-size:52px">${esc(q.q)}</span>`;x='';ic='q';extra=`<div class="qopts">${q.o.map((o,i)=>`<div>${'أبجد'[i]}) ${esc(o)}</div>`).join('')}</div><button class="go" type="button" data-quiz>المسي هنا للإجابة</button>`}
  else if(s.t=='win'){chip='تكريم المسابقة';h='مبارك للفائزات!';x='شكرًا لكل من شاركت، ونلتقي غدًا مع أسئلة جديدة.';ic='cup';extra=`<div class="winners">${q.winners.map(w=>`<div>${esc(w.name)}<small>${esc(w.cls)}</small></div>`).join('')}</div>`}
  else if(s.t=='tip'||s.t=='fact'){chip=esc(s.h);h=esc(s.tt);x=esc(s.x);ic=s.ic}
@@ -871,7 +913,7 @@ ${done?'':`<line x1="60" y1="99" x2="60" y2="${py+2}" stroke="#d99a1e" stroke-wi
 ${post(105)}${plate(16)}${plate(178)}
 ${sp(108,40,.9,0)}${sp(10,150,.7,1.3)}${done?sp(100,120,.8,.6)+sp(16,60,.8,1.9)+sp(60,8,.7,.9):''}</svg>`}
 function dotsNav(){return `<div class="dots">${deck.map((_,i)=>`<i class="${i==idx?'on':''}"></i>`).join('')}</div><div class="nav"><button type="button" data-nav="1" aria-label="السابق">›</button><button type="button" data-nav="-1" aria-label="التالي">‹</button></div>`}
-function next(d=1){buildDeck();idx=(idx+d+deck.length)%deck.length;renderSlide();clearTimeout(timer);timer=setTimeout(()=>next(1),deck[idx].vid?(+deck[idx].vd||60)*1000:(+cfg.dur||12)*1000*(['quiz','table','win'].includes(deck[idx].t)?2:1))}
+function next(d=1){buildDeck();idx=(idx+d+deck.length)%deck.length;renderSlide();clearTimeout(timer);if(deck[0].t=='exam'){timer=setTimeout(()=>{buildDeck();idx=0;next(0)},deck[idx].t=='exam'?60e3:30e3);return}timer=setTimeout(()=>next(1),deck[idx].vid?(+deck[idx].vd||60)*1000:(+cfg.dur||12)*1000*(['quiz','table','win'].includes(deck[idx].t)?2:1))}
 $('#show').addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n)next(+n.dataset.nav);if(e.target.closest('[data-quiz]'))openQuiz()});
 
 /* ---------- header/ticker ---------- */
@@ -1158,7 +1200,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612222256';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612271422';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
