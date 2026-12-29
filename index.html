@@ -118,6 +118,8 @@ main{display:grid;grid-template-columns:420px minmax(0,1fr) 390px;gap:22px;min-h
 .aw h4{margin:4px 0 0;font-size:38px;line-height:1.2;font-weight:800}
 .aw p{margin:0;font-size:26px;line-height:1.5;color:#f1efff}
 .aw .fade{animation:in .7s ease}
+.aw .ai video{display:block;width:100%;max-height:100%;object-fit:contain;border-radius:22px;background:#0a6b5e;box-shadow:0 0 0 2px #c4f2ff,0 0 24px #6a3df099}
+.aw.awfull{grid-template-rows:auto minmax(0,1fr);padding-bottom:22px}.aw.awfull .ai img{border-radius:18px}
 /* today timetable slide */
 .tslide{height:calc(100% + 30px);margin:0 0 -30px;min-height:0;padding:0 26px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;animation:in .7s ease}
 .tslide h2{display:inline;margin:0 16px 0 0;font-size:48px;line-height:1.1;color:var(--ink)}
@@ -482,6 +484,10 @@ const EXTIPS=[
  {ic:'book',tt:'راجعي أولًا بأول',x:'مراجعة الدرس أكثر من مرة أقوى من مذاكرة كل شيء ليلة الاختبار.'},
  {sc:'app',tt:'تدرّبي على «مستقبلهم»',x:'عشر دقائق يوميًا على أسئلة التطبيق تقوّي استعدادك للاختبارات.'}
 ].map(t=>({t:'tip',h:'الاستعداد للاختبارات',ic:'book',...t}));
+/* فيديو إرشادات الاستذكار + دعاء الاختبار (من هيفاء) بين نصائح الاختبارات */
+const EXVID={h:'إرشادات طلابية',tt:'طرق الاستذكار والاستعداد للاختبارات',x:'من وزارة التعليم',vid:'video/exam-tips.mp4?v=1'};
+const EXDUA={h:'دعاء الاختبار',tt:'',x:'',img:'tips/exam-dua.jpg?v=1',full:1,dur:30};
+const EXAW=EXTIPS.flatMap((t,i)=>i%3==0?[i%6==0?EXVID:EXDUA,t]:[t]);
 const FACTS=[{t:'fact',h:'هل تعلم؟ · العلوم',tt:"الجلد أكبر عضو",x:"الجلد أكبر عضو في جسم الإنسان، تبلغ مساحته عند البالغ نحو مترين مربعين، ويحمي الجسم وينظّم حرارته بالتعرّق.",ic:'heart'},
 {t:'fact',h:'هل تعلم؟ · العلوم',tt:"الماء H₂O",x:"يتكوّن جزيء الماء من ذرتي هيدروجين وذرة أكسجين واحدة.",ic:'drop'},
 {t:'fact',h:'هل تعلم؟ · العلوم',tt:"الضوء يحتاج نحو ٨ دقائق",x:"لأن الشمس تبعد عن الأرض نحو ١٥٠ مليون كيلومتر، وسرعة الضوء نحو ٣٠٠ ألف كيلومتر في الثانية، فيصلنا ضوؤها بعد نحو ٨ دقائق و٢٠ ثانية.",ic:'sun'},
@@ -774,12 +780,13 @@ hands:()=>bgS('#e6f7ff','#c6ebff')+`<rect x="60" y="20" width="150" height="26" 
 };
 
 let awi=0;
-function awList(){return [...cfg.slides.filter(x=>x.on&&x.t=='msg').map(x=>({h:'رسالة اليوم',tt:x.tt,x:x.x,img:x.img,ic:'heart'})),...(examOn()?EXTIPS:TIPS)]}
+function awList(){return [...cfg.slides.filter(x=>x.on&&x.t=='msg').map(x=>({h:'رسالة اليوم',tt:x.tt,x:x.x,img:x.img,ic:'heart'})),...(examOn()?EXAW:TIPS)]}
 const FIMG={};FACTS.forEach((f,i)=>{if(i<35)f.fi=i+1});
 const TIPI=['water','study','honest','bully','food','sleep','app','respect','quiet','clean','hands'];
-async function renderAw(){const L=awList();const t=L[awi%L.length];const img=t.img?await getImg(t.img):(t.sc&&TIPI.includes(t.sc)?'tips/'+t.sc+'.jpg':null);
- $('#aw').innerHTML=`<div class="fade" style="display:contents"><span class="chip">${esc(t.h)}</span><div class="ai">${img?`<img alt="" src="${esc(img)}">`:t.sc&&SCN[t.sc]?`<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCN[t.sc]()}</svg>`:art(t.ic)}</div><h4>${esc(t.tt)}</h4><p>${esc(t.x)}</p></div>`}
-setInterval(()=>{awi++;renderAw()},15000);
+let awT;function awNext(){clearTimeout(awT);awi++;renderAw()}
+async function renderAw(){clearTimeout(awT);const L=awList();const t=L[awi%L.length];if(t.vid){const ov=$('#aw video');if(ov&&ov.getAttribute('src')==t.vid&&!ov.ended){awT=setTimeout(awNext,180e3);return}$('#aw').classList.remove('awfull');$('#aw').innerHTML=`<div class="fade" style="display:contents"><span class="chip">${esc(t.h)}</span><div class="ai"><video muted autoplay playsinline preload="auto" src="${esc(t.vid)}"></video></div><h4>${esc(t.tt)}</h4><p>${esc(t.x)}</p></div>`;const v=$('#aw video');v.addEventListener('ended',awNext);v.addEventListener('error',()=>{awT=setTimeout(awNext,3000)});awT=setTimeout(awNext,180e3);return}
+ const img=t.img?(/^(tips|img|posters)\//.test(t.img)?t.img:await getImg(t.img)):(t.sc&&TIPI.includes(t.sc)?'tips/'+t.sc+'.jpg':null);
+ $('#aw').innerHTML=`<div class="fade" style="display:contents"><span class="chip">${esc(t.h)}</span><div class="ai">${img?`<img alt="" src="${esc(img)}">`:t.sc&&SCN[t.sc]?`<svg viewBox="0 0 300 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCN[t.sc]()}</svg>`:art(t.ic)}</div>${t.tt?`<h4>${esc(t.tt)}</h4>`:''}${t.x?`<p>${esc(t.x)}</p>`:''}</div>`;$('#aw').classList.toggle('awfull',!!t.full);awT=setTimeout(awNext,(t.dur||15)*1000)}
 /* ---------- weather (Yanbu) ---------- */
 const WXI={sun:'<circle cx="12" cy="12" r="5" fill="#ffd966"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" stroke="#ffd966" stroke-width="2" stroke-linecap="round"/>',cloud:'<circle cx="8" cy="9" r="4" fill="#ffd966"/><path d="M7 19h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 19z" fill="#fff"/>',rain:'<path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 15z" fill="#fff"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3" stroke="#9fe8ff" stroke-width="2" stroke-linecap="round"/>',storm:'<path d="M7 14h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 14z" fill="#fff"/><path d="M12 15l-2 4h3l-2 4" stroke="#ffd966" stroke-width="2" fill="none"/>',fog:'<path d="M4 9h16M3 13h18M5 17h14" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',dust:'<path d="M3 9c4-3 8 3 12 0s5 0 6 0M3 14c4-3 8 3 12 0s5 0 6 0M5 19c3-2 6 2 9 0" stroke="#ffd9a0" stroke-width="2.5" fill="none" stroke-linecap="round"/>'};
 function wxKind(c){return c==0?['sun','صحو']:c<=2?['cloud','غائم جزئيًا']:c==3?['cloud','غائم']:c<=48?['fog','ضباب']:c<=67||(c>=80&&c<=82)?['rain','أمطار']:c>=95?['storm','عواصف رعدية']:['cloud','غائم']}
@@ -1200,7 +1207,7 @@ fit();addEventListener('resize',fit);
 applyCfg();next(0);
 pullState();setInterval(pullState,60*1000);setInterval(flushPend,5*60*1000);
 function hardReload(v){try{sessionStorage.setItem('marfaVoice',vOK?'1':'')}catch(e){}location.replace(location.pathname+'?v='+(v||Date.now()))}
-const VER='202612271422';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
+const VER='202612291650';setInterval(async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});const v=(await r.text()).trim();const hh=new Date().getHours();let brk=false;try{const S=stageState(cfg.stages[0],new Date());brk=!!(S&&S.cur&&S.cur.k=='b'&&!S.cur.n.includes('الطابور'))}catch(e){}if(v&&v!=VER&&$('#adm').hidden&&$('#quiz').hidden&&$('#vov').hidden&&$('#bov').hidden&&$('#ttv').hidden&&(!vOK||hh<6||hh>=14||brk))hardReload(v)}catch(e){}},2*60*1000);
 }
 </script>
 </body>
